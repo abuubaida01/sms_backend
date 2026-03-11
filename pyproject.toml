@@ -1,0 +1,17 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "fastapi[standard]>=0.135.1",
+    "passlib>=1.7.4",
+    "pydantic>=2.12.5",
+    "python-decouple>=3.8",
+    "python-jose>=3.5.0",
+    "python-slugify>=8.0.4",
+    "sqlalchemy>=2.0.48",
+]
