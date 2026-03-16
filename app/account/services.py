@@ -13,7 +13,9 @@ async def create_user(session: AsyncSession, user: UserCreate):
 
   new_user = User(
     email = user.email,
-    hashed_password = hash_password(user.password)
+    hashed_password = hash_password(user.password),
+    is_admin=True,
+    is_active=True
   )
   session.add(new_user)
   await session.commit()

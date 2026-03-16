@@ -32,7 +32,6 @@ class ShippingAddress(Base):
   user: Mapped["User"] = relationship("User", back_populates="shipping_addresses")
   orders: Mapped[list["Order"]] = relationship("Order", back_populates="shipping_address")
 
-
 class ShippingStatus(Base):
   __tablename__ = "shipping_status"
 
