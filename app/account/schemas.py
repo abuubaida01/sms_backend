@@ -45,3 +45,10 @@ class PasswordResetRequest(BaseModel):
     if not any(char.isdigit() for char in value):
       raise ValueError("Password must contain at least one digit")
     return value
+  
+
+
+class SchoolCreate(BaseModel): 
+  name: str 
+  location: str
+  owner_id: int

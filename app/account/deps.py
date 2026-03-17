@@ -3,6 +3,7 @@ from sqlalchemy import select
 from app.db.config import SessionDep
 from app.account.models import User
 from app.account.utils import decode_token
+from app.common.enums import UserTypes
 
 async def get_current_user(session: SessionDep, request: Request):
   token = request.cookies.get("access_token")
@@ -37,8 +38,20 @@ async def get_current_user(session: SessionDep, request: Request):
         )
   return user
 
+
 async def require_admin(user: User = Depends(get_current_user)):
   if not user.is_admin:
     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
   return user
+
+
+async def require_school_owner(user: User = Depends(get_current_user)):
+  if not user.is_active and UserTypes.school_owner != user.user_type:
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="School owner access required")
+  return user
+
+
+async def require_school_branch_admin(user: User = Depends(get_current_user)): 
+  if not user.is_active and UserTypes.school_admin != user.user_type: 
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="School branch admin access required")
   

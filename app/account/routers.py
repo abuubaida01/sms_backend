@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Request
-from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin
+from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin, SchoolCreate
 from fastapi.responses import JSONResponse
 from app.db.config import SessionDep
 from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token
@@ -12,6 +12,15 @@ router = APIRouter()
 @router.post("/register", response_model=UserOut)
 async def register(session:SessionDep, user: UserCreate):
   return await create_user(session, user)
+
+
+@router.post("v2/register", response_model=UserOut)
+async def register_user_create_school(session:SessionDep, user: UserCreate, school: SchoolCreate):
+  user_resp = await create_user(session, user)
+  print("\n *** user_resp", user_resp)
+
+
+
 
 @router.post("/login")
 async def login(session:SessionDep, user_login:UserLogin):

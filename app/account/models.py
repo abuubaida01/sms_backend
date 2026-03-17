@@ -13,28 +13,31 @@ if TYPE_CHECKING:
 class User(Base, TimestampMixin):
     __tablename__ = "users"
 
-    id:              Mapped[int]          = mapped_column(primary_key=True, autoincrement=True)
-    email:           Mapped[str]          = mapped_column(String(255), unique=True, nullable=False)
-    hashed_password: Mapped[str]          = mapped_column(String(255), nullable=False)
-    is_active:       Mapped[bool]         = mapped_column(Boolean, default=True)
-    is_admin:        Mapped[bool]         = mapped_column(Boolean, default=False)
-    is_verified:     Mapped[bool]         = mapped_column(Boolean, default=False)
-    google_id:       Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True)
-    user_type:       Mapped[UserTypes]    = mapped_column(Enum(UserTypes), default=UserTypes.normal)
+    id:              Mapped[int]  = mapped_column(primary_key=True, autoincrement=True)
+    email:           Mapped[str]  = mapped_column(String(255), unique=True, nullable=False)
+    # fullname:        Mapped[str]  = mapped_column(String(255), nullable=False)
+    hashed_password: Mapped[str]  = mapped_column(String(255), nullable=False)
+    
+    is_active:       Mapped[bool] = mapped_column(Boolean, default=True)
+    is_admin:        Mapped[bool] = mapped_column(Boolean, default=False)
+    is_verified:     Mapped[bool] = mapped_column(Boolean, default=False)
+    
+    google_id:Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True)
+    user_type:Mapped[UserTypes] = mapped_column(Enum(UserTypes), default=UserTypes.normal)
 
     # Auth
     refresh_tokens: Mapped[List["RefreshToken"]] = relationship(
         "RefreshToken", back_populates="user", cascade="all, delete-orphan"
     )
 
-    # # School ownership
-    # my_schools: Mapped[List["School"]] = relationship("School", back_populates="owner")
+    # School ownership
+    my_schools: Mapped[List["School"]] = relationship("School", back_populates="owner")
 
-    # # Admin access — which branches this user manages
-    # admin: Mapped[List["SchoolAdmin"]] = relationship("SchoolAdmin", back_populates="user")
+    # Admin access — which branches this user manages
+    admin: Mapped[List["SchoolAdmin"]] = relationship("SchoolAdmin", back_populates="user")
 
-    # # Teacher profiles — one per branch
-    # teacher: Mapped[Optional["Teacher"]] = relationship("Teacher", back_populates="user")
+    # Teacher profiles — one per branch
+    teacher: Mapped[Optional["Teacher"]] = relationship("Teacher", back_populates="user")
 
 
 class RefreshToken(Base):
