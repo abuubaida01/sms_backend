@@ -1,26 +1,24 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Request
-from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin, SchoolCreate
+from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin, SchoolCreate, AdminUserCreate
 from fastapi.responses import JSONResponse
 from app.db.config import SessionDep
-from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token
+from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token, create_user_without_password
 from app.account.utils import create_tokens, revoke_refresh_token, verify_refresh_token
 from app.account.models import User
 from app.account.deps import get_current_user, require_admin
+from app.school.repository import AdminCreate, AdminRepository
+from app.teacher.services import create, CreateTeacher
 
 router = APIRouter()
 
-@router.post("/register", response_model=UserOut)
-async def register(session:SessionDep, user: UserCreate):
-  return await create_user(session, user)
 
+@router.post("/register-superuser", response_model=UserOut)
+async def register_superuser(session:SessionDep, user: UserCreate):
+  return await create_user(session, user, 'super_user')
 
-@router.post("v2/register", response_model=UserOut)
-async def register_user_create_school(session:SessionDep, user: UserCreate, school: SchoolCreate):
-  user_resp = await create_user(session, user)
-  print("\n *** user_resp", user_resp)
-
-
-
+@router.post("/register-owner", response_model=UserOut)
+async def register_school_owner(session:SessionDep, user: UserCreate):
+  return await create_user(session, user, 'owner')
 
 @router.post("/login")
 async def login(session:SessionDep, user_login:UserLogin):
@@ -116,3 +114,44 @@ async def logout(session: SessionDep, request: Request, user: User = Depends(get
   response.delete_cookie("refresh_token")
   response.delete_cookie("access_token")
   return response
+
+
+@router.post(
+    "/register-admin-user/{school_id}",
+    response_model=UserOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def register_school_admin_user(
+    school_id: int,
+    payload: AdminUserCreate,
+    session: SessionDep,
+    current_user=Depends(get_current_user),
+):
+    new_user = await create_user_without_password(session=session, user=payload, user_type="school_admin")
+
+    await AdminRepository(session).create(
+        data=AdminCreate(user_id=new_user.id, school_id=school_id),
+        owner_id=current_user.id,
+    )
+    return new_user
+
+
+@router.post(
+    "/register-teacher-user/{school_id}",
+    response_model=UserOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def register_teacher_user(
+    school_id: int,
+    payload: AdminUserCreate,
+    session: SessionDep,
+    current_user=Depends(get_current_user),
+):
+    new_user = await create_user_without_password(session=session, user=payload, user_type="teacher")
+
+    # 2. Assign them as teacher directly via repository
+    await create(
+        session=session,
+        data=CreateTeacher(user_id=new_user.id, school_id=school_id),
+    )
+    return new_user

@@ -7,32 +7,24 @@ from app.db.base import Base, TimestampMixin
 
 # if TYPE_CHECKING:
 from app.account.models import User
-from app.classroom.models import ClassRoom, TeacherBranchAssignment
+from app.classroom.models import ClassRoom
+from app.teacher.models import TeacherBranchAssignment
+
 
 class School(Base, TimestampMixin):
     __tablename__ = "schools"
 
-    id:       Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    name:     Mapped[str] = mapped_column(String(255), nullable=False)
-    location: Mapped[str] = mapped_column(String(255), nullable=False)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
-
-    owner:    Mapped["User"] = relationship("User", back_populates="my_schools")
-    branches: Mapped[List["SchoolBranch"]] = relationship("SchoolBranch", back_populates="school")
-
-
-class SchoolBranch(Base, TimestampMixin):
-    __tablename__ = "school_branches"
-
     id:        Mapped[int] = mapped_column(primary_key=True, autoincrement=True) 
     name:      Mapped[str] = mapped_column(String(255), nullable=False)
-    school_id: Mapped[int] = mapped_column(ForeignKey("schools.id", ondelete="CASCADE"))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    location: Mapped[str] = mapped_column(String(255), nullable=False)
+    slug:     Mapped[str] = mapped_column(String(255), nullable=False, unique=True) 
 
-    school:  Mapped["School"]           = relationship("School", back_populates="branches")
-    admins:  Mapped[List["SchoolAdmin"]] = relationship("SchoolAdmin", back_populates="branch")
-    classes: Mapped[List["ClassRoom"]]  = relationship("ClassRoom",   back_populates="branch")    
+    owner:    Mapped["User"] = relationship("User", back_populates="my_schools")
+    admins:  Mapped[List["SchoolAdmin"]] = relationship("SchoolAdmin", back_populates="school")
+    classes: Mapped[List["ClassRoom"]]  = relationship("ClassRoom",   back_populates="school")    
     teacher_assignments: Mapped[List["TeacherBranchAssignment"]] = relationship(
-        "TeacherBranchAssignment", back_populates="branch"
+        "TeacherBranchAssignment", back_populates="school"
     )
 
 class SchoolAdmin(Base, TimestampMixin):
@@ -42,12 +34,12 @@ class SchoolAdmin(Base, TimestampMixin):
 
     __tablename__ = "school_admins"
     __table_args__ = (
-        UniqueConstraint("branch_id", "user_id", name="uq_admin_branch_user"),
+        UniqueConstraint("school_id", "user_id", name="uq_admin_branch_user"),
     )
 
     id:        Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    branch_id: Mapped[int] = mapped_column(ForeignKey("school_branches.id", ondelete="CASCADE"))
+    school_id: Mapped[int] = mapped_column(ForeignKey("schools.id", ondelete="CASCADE"))
     user_id:   Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
 
-    branch: Mapped["SchoolBranch"] = relationship("SchoolBranch", back_populates="admins")
-    user:   Mapped["User"]         = relationship("User", back_populates="admin")
+    school: Mapped["School"] = relationship("School", back_populates="admins")
+    user:   Mapped["User"]   = relationship("User", back_populates="admin")

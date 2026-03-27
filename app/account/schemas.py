@@ -1,7 +1,9 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from typing import Optional
 
 class UserBase(BaseModel):
   email: EmailStr
+  fullname: Optional[str] = None
   is_active: bool = True
   is_admin: bool = False
   is_verified: bool = False
@@ -52,3 +54,9 @@ class SchoolCreate(BaseModel):
   name: str 
   location: str
   owner_id: int
+
+
+
+class AdminUserCreate(BaseModel):
+  email: EmailStr
+  fullname: str

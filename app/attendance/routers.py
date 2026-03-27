@@ -1,109 +1,89 @@
-from fastapi import APIRouter, HTTPException, status, Depends, Request
-from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, status, Query
 from app.db.config import SessionDep
-from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token
-from app.account.utils import create_tokens, revoke_refresh_token, verify_refresh_token
-from app.account.models import User
-from app.account.deps import get_current_user, require_admin
+from app.account.deps import get_current_user
+from app.attendance import schemas as sc
+from app.attendance.repository import AttendanceRepository
+from datetime import date
+from typing import Optional
 
 router = APIRouter()
 
-@router.post("/register", response_model=UserOut)
-async def register(session:SessionDep, user: UserCreate):
-  return await create_user(session, user)
 
-@router.post("/login")
-async def login(session:SessionDep, user_login:UserLogin):
-  user = await authenticate_user(session, user_login)
-  if not user:
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-  
-  tokens = await create_tokens(session, user)
-  response = JSONResponse(content={"message": "Login successful"})
-  response.set_cookie(
-    "access_token",
-    value=tokens["access_token"],
-    httponly=True,
-    secure=True,
-    samesite="lax",
-    max_age=60*60*24*7
-  )
-  response.set_cookie(
-    "refresh_token",
-    value=tokens["refresh_token"],
-    httponly=True,
-    secure=True,
-    samesite="lax",
-    max_age=60*60*24*7
-  )
-  return response
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=sc.AttendanceOut)
+async def mark_attendance(
+    data: sc.AttendanceCreate,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    """Mark attendance for a class on a given date"""
+    return await AttendanceRepository(session).create(data=data, user_id=user.id)
 
-@router.get("/me", response_model=UserOut)
-async def me(user: User = Depends(get_current_user)):
-  return user
 
-@router.post("/refresh")
-async def refresh_token(session: SessionDep, request: Request):
-  token = request.cookies.get("refresh_token")
-  if not token:
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing refresh token")
-  
-  user = await verify_refresh_token(session, token)
-  if not user:
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token")
-  
-  tokens = await create_tokens(session, user)
-  response = JSONResponse(content={"message": "Token refreshed successfully"})
-  response.set_cookie(
-      "access_token",
-      value=tokens["access_token"],
-      httponly=True,
-      secure=True,
-      samesite="lax",
-      max_age=60 * 60 * 24 * 7
-  )
-  response.set_cookie(
-      "refresh_token",
-      value=tokens["refresh_token"],
-      httponly=True,
-      secure=True,
-      samesite="lax",
-      max_age=60 * 60 * 24 * 7
-  )
-  return response
+@router.get("/{attendance_id}", response_model=sc.AttendanceOut)
+async def get_attendance_session(
+    attendance_id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    """Get a single attendance session with all student records"""
+    return await AttendanceRepository(session).get_by_id(attendance_id)
 
-@router.post("/send-verification-email")
-async def send_verification_email(user: User = Depends(get_current_user)):
-  return await email_verfication_send(user)
 
-@router.get("/verify-email")
-async def verify_email(session: SessionDep, token:str):
-  return await verify_email_token(session, token)
+@router.get("/", response_model=list[sc.AttendanceSummaryOut])
+async def list_attendance(
+    class_id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+    from_date: Optional[date] = Query(default=None),
+    to_date: Optional[date] = Query(default=None),
+):
+    """
+    List all attendance sessions for a class.
+    Optionally filter by date range: ?from_date=2026-01-01&to_date=2026-03-01
+    """
+    return await AttendanceRepository(session).list_by_class(
+        class_id=class_id,
+        from_date=from_date,
+        to_date=to_date,
+    )
 
-@router.post("/change-password")
-async def password_change(session: SessionDep, data: PasswordChangeRequest, user: User= Depends(get_current_user)):
-  await change_password(session, user, data)
-  return {"msg": "Password changed successfully"}
 
-@router.post("/send-password-reset-email")
-async def send_password_reset_email(session: SessionDep, data: PasswordResetEmailRequest):
-  return await password_reset_email_send(session, data)
+@router.patch("/{attendance_id}", response_model=sc.AttendanceOut)
+async def update_attendance(
+    attendance_id: int,
+    data: sc.AttendanceUpdate,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    """Replace all records in an attendance session and recalculate totals"""
+    return await AttendanceRepository(session).update(
+        attendance_id=attendance_id,
+        data=data,
+    )
 
-@router.post("/verify-password-reset-token")
-async def verify_password_reset_email(session: SessionDep, data: PasswordResetRequest):
-  return await verify_password_reset_token(session, data)
 
-@router.get("/admin")
-async def admin(user: User = Depends(require_admin)):
-    return {"msg": f"Welcome Admin {user.email}"}
+@router.get("/student/{student_id}", response_model=list[sc.AttendanceRecordOut])
+async def get_student_attendance(
+    student_id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+    class_id: Optional[int] = Query(default=None),
+):
+    """
+    Get all attendance records for a specific student.
+    Optionally filter by class: ?class_id=1
+    """
+    return await AttendanceRepository(session).get_student_attendance(
+        student_id=student_id,
+        class_id=class_id,
+    )
 
-@router.post("/logout")
-async def logout(session: SessionDep, request: Request, user: User = Depends(get_current_user)):
-  refresh_token = request.cookies.get("refresh_token")
-  if refresh_token:
-    await revoke_refresh_token(session, refresh_token)
-  response = JSONResponse(content={"detail": "Logged out"})
-  response.delete_cookie("refresh_token")
-  response.delete_cookie("access_token")
-  return response
+
+@router.delete("/{attendance_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_attendance(
+    attendance_id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    """Delete an attendance session — cascades to all records"""
+    await AttendanceRepository(session).delete(attendance_id)

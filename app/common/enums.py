@@ -12,6 +12,7 @@ class AttendanceStatus(PyEnum):
     excused = "excused"
 
 class UserTypes(PyEnum):
+    super_user   = "super_user"
     normal       = "normal"
     school_owner = "school_owner"
     school_admin = "school_admin"

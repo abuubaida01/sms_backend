@@ -1,17 +1,24 @@
-from fastapi import Request, status
-from fastapi.responses import JSONResponse
+from fastapi import HTTPException, status
 
-class DomainError(Exception):
-    """Base class for all domain-related errors."""
-    pass
 
-class SchoolAlreadyExistsError(DomainError):
+class SchoolAlreadyExistsError(HTTPException):
     def __init__(self, name: str):
-        self.name = name
-        self.message = f"School with name {name} already exists."
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"School '{name}' already exists for this owner"
+        )
 
-async def school_exception_handler(request: Request, exc: SchoolAlreadyExistsError):
-    return JSONResponse(
-        status_code=status.HTTP_400_BAD_REQUEST,
-        content={"detail": exc.message},
-    )
+class NotFoundException(HTTPException):
+    def __init__(self, name: str):
+        super().__init__(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"{name} not found"
+        )
+
+class PermissionException(HTTPException):
+    def __init__(self, detail: str = "You do not have permission"):
+        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+
+class ConflictException(HTTPException):
+    def __init__(self, detail: str = "Already exists"):
+        super().__init__(status_code=status.HTTP_409_CONFLICT, detail=detail)

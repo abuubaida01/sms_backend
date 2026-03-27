@@ -2,25 +2,50 @@ from app.account.models import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from fastapi import HTTPException, status
-from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserLogin
+from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserLogin, AdminUserCreate
 from app.account.utils import create_email_verification_token, create_password_reset_token, get_user_by_email, hash_password, verify_email_token_and_get_user_id, verify_password
+from app.common.enums import UserTypes
 
-async def create_user(session: AsyncSession, user: UserCreate):
-  stmt = select(User).where(User.email == user.email)
-  result = await session.scalars(stmt)
-  if result.first():
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 
-  new_user = User(
-    email = user.email,
-    hashed_password = hash_password(user.password),
-    is_admin=True,
-    is_active=True
-  )
-  session.add(new_user)
-  await session.commit()
-  await session.refresh(new_user)
-  return new_user
+def resolve_user_type(type: str) -> UserTypes:
+    mapping = {
+        "school_admin":  UserTypes.school_admin,
+        "school_owner":  UserTypes.school_owner,
+        "normal":        UserTypes.normal,
+        "teacher":       UserTypes.teacher,
+        "student":       UserTypes.student,
+    }
+    return mapping.get(type, UserTypes.normal)
+
+
+async def create_user(
+    session: AsyncSession,
+    user: UserCreate,
+    user_type: str = "normal",
+  ) -> User:
+    
+    result = await session.execute(
+        select(User).where(User.email == user.email)
+    )
+    if result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered",
+        )
+
+    resolved_type = resolve_user_type(user_type)
+
+    new_user = User(
+        email=user.email,
+        hashed_password=hash_password(user.password),
+        is_active=False,          # require email verification
+        user_type=resolved_type,
+    )
+    session.add(new_user)
+    await session.flush()         # ← flush not commit — get new_user.id
+    await session.refresh(new_user)
+    return new_user
+
 
 async def authenticate_user(session: AsyncSession, user_login: UserLogin):
   stmt = select(User).where(User.email == user_login.email)
@@ -87,3 +112,33 @@ async def verify_password_reset_token(session: AsyncSession, data: PasswordReset
   session.add(user)
   await session.commit()
   return {"msg": "Password reset successful"}
+
+
+
+
+async def create_user_without_password(
+    session: AsyncSession,
+    user: AdminUserCreate,
+    user_type: str = "normal",
+  ) -> User:
+    
+    result = await session.execute(
+        select(User).where(User.email == user.email)
+    )
+    if result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered",
+        )
+
+    resolved_type = resolve_user_type(user_type)
+
+    new_user = User(
+        email=user.email,
+        is_active=False,
+        user_type=resolved_type,
+    )
+    session.add(new_user)
+    await session.flush()         # ← flush not commit — get new_user.id
+    await session.refresh(new_user)
+    return new_user

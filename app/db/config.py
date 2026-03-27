@@ -1,28 +1,47 @@
+# app/db/config.py
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from fastapi import Depends
 from typing import AsyncGenerator, Annotated
-from decouple import config
+from app.db.settings import settings 
 
-DB_USER = config("DB_USER")
-DB_PASS = config("DB_PASS")
-DB_NAME = config("DB_NAME")
-DB_PORT = config("DB_PORT", default=5432, cast=int) 
-DB_HOST = config("DB_HOST")
+DATABASE_URL = (
+    f"postgresql+asyncpg://"
+    f"{settings.DB_USER}:{settings.DB_PASS}"
+    f"@{settings.DB_HOST}:{settings.DB_PORT}"
+    f"/{settings.DB_NAME}"
+)
 
-# Changed the protocol to postgresql+asyncpg
-DATABASE_URL = f"postgresql+asyncpg://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-
-# Engine setup remains the same
-engine = create_async_engine(DATABASE_URL, echo=True, future=True)
+engine = create_async_engine(
+    DATABASE_URL,
+    echo=False,        # query logs only in debug mode
+    future=True,
+    pool_size=10,               # max persistent connections
+    max_overflow=20,            # extra connections under high load
+    pool_timeout=30,            # seconds to wait for a connection before error
+    pool_recycle=1800,          # recycle connections every 30 mins — prevents stale connections
+    pool_pre_ping=True,         # test connection health before using — prevents "connection closed" errors
+)
 
 async_session = async_sessionmaker(
-    bind=engine, 
-    expire_on_commit=False, 
-    class_=AsyncSession
+    bind=engine,
+    expire_on_commit=False,     # keep objects accessible after commit without re-query
+    class_=AsyncSession,
+    autoflush=False,            # don't flush automatically — you control when SQL is sent
 )
+
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
     async with async_session() as session:
-        yield session
+        try:
+            yield session
+            await session.commit()      # ← auto-commit if no exception
+        except Exception:
+            await session.rollback()    # ← auto-rollback on any error
+            raise
+
+# async def get_session() -> AsyncGenerator[AsyncSession, None]:
+#     async with async_session() as session:
+#         yield session
+
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]

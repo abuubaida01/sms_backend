@@ -1,8 +1,8 @@
-"""initial comment
+"""create table
 
-Revision ID: f6ffec292148
+Revision ID: badda25e42b1
 Revises: 
-Create Date: 2026-03-16 15:14:33.184080
+Create Date: 2026-03-19 12:32:53.213028
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'f6ffec292148'
+revision: str = 'badda25e42b1'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -51,12 +51,14 @@ def upgrade() -> None:
     op.create_table('schools',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('name', sa.String(length=255), nullable=False),
-    sa.Column('location', sa.String(length=255), nullable=False),
     sa.Column('owner_id', sa.Integer(), nullable=False),
+    sa.Column('location', sa.String(length=255), nullable=False),
+    sa.Column('slug', sa.String(length=255), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['owner_id'], ['users.id'], ondelete='RESTRICT'),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('slug')
     )
     op.create_table('teachers',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -67,46 +69,37 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('user_id', name='uq_teacher_user_branch')
     )
-    op.create_table('school_branches',
+    op.create_table('classes',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
     sa.Column('school_id', sa.Integer(), nullable=False),
+    sa.Column('name', sa.String(length=255), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['school_id'], ['schools.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('classes',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('branch_id', sa.Integer(), nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['branch_id'], ['school_branches.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('branch_id', 'name', name='uq_class_branch_name')
+    sa.UniqueConstraint('school_id', 'name', name='uq_class_branch_name')
     )
     op.create_table('school_admins',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('branch_id', sa.Integer(), nullable=False),
+    sa.Column('school_id', sa.Integer(), nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['branch_id'], ['school_branches.id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['school_id'], ['schools.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('branch_id', 'user_id', name='uq_admin_branch_user')
+    sa.UniqueConstraint('school_id', 'user_id', name='uq_admin_branch_user')
     )
     op.create_table('teacher_branch_assignments',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('teacher_id', sa.Integer(), nullable=False),
-    sa.Column('branch_id', sa.Integer(), nullable=False),
+    sa.Column('school_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
-    sa.ForeignKeyConstraint(['branch_id'], ['school_branches.id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['school_id'], ['schools.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['teacher_id'], ['teachers.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('teacher_id', 'branch_id', name='uq_teacher_branch')
+    sa.UniqueConstraint('teacher_id', 'school_id', name='uq_teacher_branch')
     )
     op.create_table('attendance',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -168,7 +161,6 @@ def downgrade() -> None:
     op.drop_table('teacher_branch_assignments')
     op.drop_table('school_admins')
     op.drop_table('classes')
-    op.drop_table('school_branches')
     op.drop_table('teachers')
     op.drop_table('schools')
     op.drop_index('ix_refresh_token_user_revoked', table_name='refresh_tokens')

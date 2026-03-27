@@ -15,11 +15,11 @@ class User(Base, TimestampMixin):
 
     id:              Mapped[int]  = mapped_column(primary_key=True, autoincrement=True)
     email:           Mapped[str]  = mapped_column(String(255), unique=True, nullable=False)
-    # fullname:        Mapped[str]  = mapped_column(String(255), nullable=False)
-    hashed_password: Mapped[str]  = mapped_column(String(255), nullable=False)
-    
-    is_active:       Mapped[bool] = mapped_column(Boolean, default=True)
-    is_admin:        Mapped[bool] = mapped_column(Boolean, default=False)
+    fullname:        Mapped[str]  = mapped_column(String(255), nullable=True)
+    hashed_password: Mapped[str]  = mapped_column(String(255), nullable=True)
+
+    is_active:       Mapped[bool] = mapped_column(Boolean, default=False)
+    is_admin:        Mapped[bool] = mapped_column(Boolean, default=False) # remove this
     is_verified:     Mapped[bool] = mapped_column(Boolean, default=False)
     
     google_id:Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True)
