@@ -134,24 +134,3 @@ async def register_school_admin_user(
         owner_id=current_user.id,
     )
     return new_user
-
-
-@router.post(
-    "/register-teacher-user/{school_id}",
-    response_model=UserOut,
-    status_code=status.HTTP_201_CREATED,
-)
-async def register_teacher_user(
-    school_id: int,
-    payload: AdminUserCreate,
-    session: SessionDep,
-    current_user=Depends(get_current_user),
-):
-    new_user = await create_user_without_password(session=session, user=payload, user_type="teacher")
-
-    # 2. Assign them as teacher directly via repository
-    await create(
-        session=session,
-        data=CreateTeacher(user_id=new_user.id, school_id=school_id),
-    )
-    return new_user

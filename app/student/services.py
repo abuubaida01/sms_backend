@@ -26,7 +26,7 @@ async def get_by_id(session: AsyncSession, id: int) -> Student:
 
 async def list_by_class(session: AsyncSession, class_id: int) -> list[Student]:
     result = await session.execute(
-        select(Student).where(Student.class_id == class_id)
+        select(Student).where(Student.class_id == class_id, Student.is_deleted == False) # noqa 
     )
     return list(result.scalars().all())
 
@@ -38,14 +38,24 @@ async def update(session: AsyncSession, id: int, data: UpdateStudent) -> Student
     await session.refresh(student)
     return student
 
+async def delete_one_student(session: AsyncSession, id: int) -> bool: 
+    obj = await get_by_id(session=session, id=id)
+    obj.soft_delete()
+    await session.flush()
+    return True
 
+async def restore_one_student(session: AsyncSession, id: int) -> bool: 
+    obj = await get_by_id(session=session, id=id)
+    obj.restore()
+    await session.flush()
+    return True
 
 async def bulk_upload(
     session: AsyncSession,
     file_bytes: bytes,
     filename: str,
     class_id: int,
-) -> BulkUploadResult:
+) -> BulkUploadResult: 
 
     df = _parse_file(file_bytes, filename)
 

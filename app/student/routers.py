@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, status, Query, UploadFile, File
 from app.db.config import SessionDep
 from app.account.deps import get_current_user
 from app.student import schemas as sc
-from app.student.services import create, get_by_id, list_by_class, update, bulk_upload
+from app.student.services import create, get_by_id, list_by_class, update, bulk_upload, delete_one_student, restore_one_student
 from app.common.exceptions import BadRequestException
 
 router = APIRouter()
 
-@router.post("/student", status_code=status.HTTP_201_CREATED, response_model=sc.StudentOut)
+@router.post("/add", status_code=status.HTTP_201_CREATED, response_model=sc.StudentOut)
 async def add_student(
     data: sc.CreateStudent,
     session: SessionDep,
@@ -16,7 +16,7 @@ async def add_student(
     return await create(session=session, data=data)
 
 
-@router.get("/student/{id}", response_model=sc.StudentOut)
+@router.get("/{id}", response_model=sc.StudentOut)
 async def get_student(
     id: int,
     session: SessionDep,
@@ -25,7 +25,7 @@ async def get_student(
     return await get_by_id(session=session, id=id)
 
 
-@router.get("/students/{class_id}", response_model=list[sc.StudentOut])
+@router.get("/list/{class_id}", response_model=list[sc.StudentOut])
 async def list_students(
     class_id: int,             
     session: SessionDep,
@@ -36,7 +36,7 @@ async def list_students(
     return await list_by_class(session=session, class_id=class_id)
 
 
-@router.patch("/student/{id}", response_model=sc.StudentOut)
+@router.patch("/{id}", response_model=sc.StudentOut)
 async def update_student(
     id: int,
     data: sc.UpdateStudent,
@@ -47,7 +47,7 @@ async def update_student(
 
 
 
-router.post("/student/bulk-upload", response_model=sc.BulkUploadResult)
+router.post("/bulk-upload", response_model=sc.BulkUploadResult)
 async def bulk_upload_students(
     session: SessionDep,
     class_id: int,
@@ -71,3 +71,20 @@ async def bulk_upload_students(
         class_id=class_id,
     )
 
+
+@router.delete('/delete-student/{id}', status_code=status.HTTP_204_NO_CONTENT)
+async def delete_student(
+    id: int, 
+    session: SessionDep, 
+    user=Depends(get_current_user)
+): 
+    return await delete_one_student(session, id)
+
+
+@router.post("/restore/{id}", status_code=status.HTTP_204_NO_CONTENT)
+async def restore_student(
+    id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    return await restore_one_student(session, id)

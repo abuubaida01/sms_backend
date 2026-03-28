@@ -2,19 +2,16 @@ from fastapi import APIRouter, Depends, status
 from app.db.config import SessionDep
 from app.account.deps import get_current_user
 from app.classroom import schemas as sc
-from app.classroom.services import ClassRoomRepository
+from app.classroom.services import create, update, get_by_id, delete_my_classroom, restore_my_classroom, list_by_school
 router = APIRouter()
 
-# ---------------------------------------------------------------------------
-# ClassRoom
-# ---------------------------------------------------------------------------
 @router.post("/create-classroom", status_code=status.HTTP_201_CREATED, response_model=sc.ClassRoomOut)
 async def add_classroom(
     data: sc.CreateClassRoom,
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await ClassRoomRepository(session).create(data)
+    return await create(session, data)
 
 
 @router.get("/get-classroom/{school_id}", response_model=sc.ClassRoomOut)
@@ -23,7 +20,7 @@ async def get_classroom(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await ClassRoomRepository(session).get_by_id(school_id)
+    return await get_by_id(session, school_id)
 
 
 @router.get("/get-classrooms/{school_id}", response_model=list[sc.ClassRoomOut])
@@ -32,7 +29,7 @@ async def list_classrooms(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await ClassRoomRepository(session).list_by_school(school_id)
+    return await list_by_school(session, school_id)
 
 
 @router.patch("/update-classroom/{id}", response_model=sc.ClassRoomOut)
@@ -42,5 +39,21 @@ async def update_classroom(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await ClassRoomRepository(session).update(id, data)
+    return await update(session, id, data)
 
+@router.delete('/{classroom_id}', status_code=status.HTTP_204_NO_CONTENT)
+async def delete_classroom(
+    classroom_id: int, 
+    session: SessionDep, 
+    user=Depends(get_current_user)
+): 
+    return await delete_my_classroom(session, classroom_id)
+
+
+@router.post("/restore/{id}", status_code=status.HTTP_204_NO_CONTENT)
+async def restore_student(
+    id: int,
+    session: SessionDep,
+    user=Depends(get_current_user),
+):
+    return await restore_my_classroom(session, id)
