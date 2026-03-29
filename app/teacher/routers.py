@@ -1,18 +1,21 @@
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, Depends, status, Query, UploadFile, File
 from app.db.config import SessionDep
 from app.account.deps import get_current_user
 from app.teacher import schemas as sc
-from app.teacher.services import create, list_by_school, get_by_id, delete_one_teacher, restore_one_teacher, create_user_without_password
+from app.teacher.services import create, list_by_school, get_by_id, delete_one_teacher, restore_one_teacher, create_user_without_password, bulk_upload_teachers 
+from app.common.exceptions import BadRequestException
 
 router = APIRouter(prefix="/api/teacher", tags=["Teachers"])
 
-@router.post("make-user-teacher/", status_code=status.HTTP_201_CREATED, response_model=sc.TeacherOut)
+@router.post("/make-user-teacher", status_code=status.HTTP_201_CREATED, response_model=sc.TeacherOut)
 async def add_teacher(
     data: sc.MakeUserTeacher,
     session: SessionDep,
     user=Depends(get_current_user),
 ):
     return await create(session, data)
+
+
 
 @router.post(
     "/add/{school_id}",
@@ -28,6 +31,30 @@ async def register_teacher_user(
     new_user = await create_user_without_password(session=session, data=payload, school_id=school_id)
     return new_user
 
+
+@router.post("/bulk-upload", response_model=sc.BulkUploadResult)
+async def bulk_upload(
+    session: SessionDep,
+    school_id: int,
+    file: UploadFile = File(...),
+    user=Depends(get_current_user),
+):
+    MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+
+    if not file.filename.endswith((".csv", ".xlsx", ".xls")):
+        raise BadRequestException("Only .csv and .xlsx files are supported")
+
+    file_bytes = await file.read()
+
+    if len(file_bytes) > MAX_FILE_SIZE:
+        raise BadRequestException("File too large. Max size is 5MB")
+
+    return await bulk_upload_teachers(
+        session=session,
+        file_bytes=file_bytes,
+        filename=file.filename,
+        school_id=school_id,
+    )
 
 
 @router.get("/{id}", response_model=sc.TeacherOut)

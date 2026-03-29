@@ -26,3 +26,17 @@ class TeacherOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+
+class RowError(BaseModel):
+    row: int
+    column: str
+    error: str
+
+
+class BulkUploadResult(BaseModel):
+    total_rows: int
+    success: bool
+    errors: list[RowError]
+    message: str

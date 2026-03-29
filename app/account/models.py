@@ -22,8 +22,8 @@ class User(Base, TimestampMixin):
     is_admin:        Mapped[bool] = mapped_column(Boolean, default=False) # remove this
     is_verified:     Mapped[bool] = mapped_column(Boolean, default=False)
     
-    google_id:Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True)
-    user_type:Mapped[UserTypes] = mapped_column(Enum(UserTypes), default=UserTypes.normal)
+    google_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, unique=True)
+    user_type: Mapped[UserTypes] = mapped_column(Enum(UserTypes), default=UserTypes.normal)
 
     # Auth
     refresh_tokens: Mapped[List["RefreshToken"]] = relationship(
