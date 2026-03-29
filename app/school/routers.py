@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Depends, Query
+from fastapi import APIRouter, status, Depends, Query, HTTPException
 import app.school.schemas as sc
 from app.db.config import SessionDep
 from app.school.services import create_new_school
@@ -87,7 +87,7 @@ async def assign_admin(
     return await AdminRepository(session).create(data=data, owner_id=user.id)
 
 
-@router.get("/admin/{school_id}", response_model=list[sc.AdminOut])
+@router.get("/admins/{school_id}", response_model=list[sc.AdminOut])
 async def list_admins(
     school_id: int,           
     session: SessionDep,
@@ -96,6 +96,19 @@ async def list_admins(
     user=Depends(get_current_user),
 ):
     return await AdminRepository(session).list_by_school(school_id=school_id, owner_id=user.id)
+
+
+@router.get('/admin/{admin_id}', response_model=sc.AdminUserOut)
+async def get_admin(
+    admin_id: int, 
+    session: SessionDep, 
+    user = Depends(get_current_user)
+): 
+    admin_record = await AdminRepository(session).get_on_admin(admin_id=admin_id)
+    
+    if not admin_record:
+        raise HTTPException(status_code=404, detail="Admin record not found")
+    return admin_record.user
 
 
 @router.delete("/admin/{id}", status_code=status.HTTP_204_NO_CONTENT)

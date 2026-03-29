@@ -1,10 +1,10 @@
 from app.school.models import School, SchoolAdmin
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, joinedload
 from app.school.schemas import SchoolUpdate, AdminCreate
 from app.school.exceptions import NotFoundException, PermissionException, ConflictException
-
+from typing import Optional
 
 
 class SchoolRepository:
@@ -85,6 +85,14 @@ class AdminRepository:
             select(SchoolAdmin).where(SchoolAdmin.school_id == school_id).options(selectinload(SchoolAdmin.user))
         )
         return list(result.scalars().all())
+
+    async def get_on_admin(self, admin_id: int) -> Optional[SchoolAdmin]:
+        result = await self.session.execute(
+            select(SchoolAdmin)
+            .where(SchoolAdmin.id == admin_id)
+            .options(joinedload(SchoolAdmin.user)) 
+        )
+        return result.scalar_one_or_none()
 
     async def delete(self, id: int, owner_id: int) -> None:
         result = await self.session.execute(
