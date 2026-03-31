@@ -1,0 +1,47 @@
+# Git
+.git
+.gitignore
+docs/
+docs
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+secrets/
+
+
+# UV
+.python-version
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+.venv
+__pycache__
+*.pyc
+.git
+.env
+.github
+.gitignore
+.dockerignore
+*.txt
+docs 
+secrets
+*.md 

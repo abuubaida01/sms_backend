@@ -1,0 +1,52 @@
+x-common-variables: &common-variables
+  PORT: 8000
+  DEBUG: "False"
+  EMAIL_HOST_PASSWORD: ouptuHxmYgbcjxkt
+  EMAIL_HOST_USER: info@addazakat.com
+  INFO_EMAIL: info@addazakat.com
+  EMAIL_HOST: mail.smtp2go.com
+  EMAIL_PORT: 2525
+  ABSOLUTE_PATH: /app
+
+  ADMIN_EMAIL: abuubaida901@gmail.com
+  BUCKET_NAME: addazakat-storage
+  AWS_ACCESS_KEY_ID: AKIAU6GD2D2Z5AA6N76B
+  AWS_SECRET_ACCESS_KEY: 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
+  
+  DB_USER: neondb_owner
+  DB_PASS: npg_Nzfp3hBwQrc0
+  DB_NAME: neondb
+  DB_PORT: 5432
+  DB_HOST: ep-twilight-cell-ak5fstcn-pooler.c-3.us-west-2.aws.neon.tech
+
+  REACT_DOMAIN_NAME: https://addazakat.com
+  BACKEND_DOMAIN: api.addazakat.com
+  BACKEND_URL: https://api.addazakat.com
+
+  GOOGLE_OAUTH2_CLIENT_ID: 1092520582834-p7bbou4dji7u04f4fvdgc05nk7h2i58t.apps.googleusercontent.com
+  GOOGLE_OAUTH2_PROJECT_ID: addazakat-460805
+  GOOGLE_OAUTH2_CLIENT_SECRET: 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
+
+  JWT_SECRET_KEY: sdjfksdjflsadjfkjdsfkjsdkjsfhdjkshfiuwehjdbcknihewurkhsdjvdnfa
+  JWT_ALGORITHM: HS256
+  JWT_ACCESS_TOKEN_TIME_MIN: 500
+  JWT_REFRESH_TOKEN_TIME_DAY: 7
+
+  EMAIL_VERIFICATION_TOKEN_TIME_HOUR: 10
+  EMAIL_PASSWORD_RESET_TOKEN_TIME_HOUR: 20
+  FRONTEND_URL: http://localhost:3000
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sms_backend_container
+    environment:
+      <<: *common-variables
+    restart: always
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "chmod +x /app/entrypoint.sh &&
+             /app/entrypoint.sh"
