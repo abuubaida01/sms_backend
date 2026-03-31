@@ -45,7 +45,7 @@ jobs:
         run: |
           ssh target "
             set -e
-            cd sefarz/ || exit 1
+            cd sms_backend/ || exit 1
 
             echo '🔄 Updating repository...'
             git config --global credential.helper store
