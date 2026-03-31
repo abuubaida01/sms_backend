@@ -7,5 +7,8 @@ echo "Running migrations..."
 /app/.venv/bin/alembic upgrade head
 
 echo "Starting FastAPI application..."
-/app/.venv/bin/fastapi run app/main.py --host 0.0.0.0 --port 8000
-
+/app/.venv/bin/gunicorn \
+    -w 4 \
+    -k uvicorn.workers.UvicornWorker \
+    app.main:app \
+    --bind 0.0.0.0:8000
