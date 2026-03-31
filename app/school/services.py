@@ -19,3 +19,5 @@ async def create_new_school(session: AsyncSession, data: SchoolCreate, owner_id:
     )
     
     return await repo.create(new_school)
+
+
