@@ -203,6 +203,7 @@ async def password_reset_email_send(session: AsyncSession, data: sc.PasswordRese
 
 async def verify_password_reset_token(session: AsyncSession, data: sc.PasswordResetRequest):
   user_id = await verify_token_and_get_user_id(session, data.token, VerificationTokenType.password_reset)
+  
   if not user_id:
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired token")
   

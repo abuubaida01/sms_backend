@@ -22,3 +22,16 @@ class SendTokenInput:
 class VerifyTokenInput:
     email: str
     token: str
+
+@strawberry.input
+class LoginInput:
+    email: str
+    password: str
+
+@strawberry.type
+class LoginResponse:
+    success: bool
+    message: str
+    user: Optional[UserType] = None
+    access_token: Optional[str] = None
+    refresh_token: Optional[str] = None

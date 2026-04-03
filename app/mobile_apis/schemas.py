@@ -2,13 +2,14 @@ import strawberry
 from app.mobile_apis.queries import Query
 from app.mobile_apis.mutations import Mutation
 from app.db.config import async_session
-from fastapi import Request, BackgroundTasks
+from fastapi import Request, Response, BackgroundTasks
 
-async def get_context(request: Request, background_tasks: BackgroundTasks):
+async def get_context(request: Request, response: Response, background_tasks: BackgroundTasks):
     async with async_session() as session:
         return {
             "session": session,
             "request": request,
+            "response": response,
             "background_tasks": background_tasks
         }
 
