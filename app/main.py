@@ -41,3 +41,8 @@ app.include_router(attendance_router, prefix="/api/attendance", tags=["Attendanc
 app.include_router(student_router, prefix="/api/student", tags=["Student"])
 app.include_router(teacher_router)
 app.include_router(graphql_mobile_apis, prefix="/mobile", tags=['Mobile GraphQL APIs'])
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
