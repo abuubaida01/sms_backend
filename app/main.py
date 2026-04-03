@@ -6,6 +6,9 @@ from app.school.routers import router as school_router
 from app.analytics.routers import router as analytics_router
 from app.teacher.routers import router as teacher_router
 from app.student.routers import router as student_router
+from strawberry.fastapi import GraphQLRouter
+from app.mobile_apis.schemas import schema, get_context
+
 
 from fastapi.middleware.cors import CORSMiddleware
 from decouple import config
@@ -24,6 +27,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+graphql_mobile_apis = GraphQLRouter(schema, context_getter=get_context)
+
 @app.get("/")
 def root():
     return {"message": "Welcome to the E-Commerce API"}
@@ -35,3 +40,4 @@ app.include_router(classroom_router, prefix="/api/classroom", tags=["Classroom"]
 app.include_router(attendance_router, prefix="/api/attendance", tags=["Attendance"])
 app.include_router(student_router, prefix="/api/student", tags=["Student"])
 app.include_router(teacher_router)
+app.include_router(graphql_mobile_apis, prefix="/mobile", tags=['Mobile GraphQL APIs'])

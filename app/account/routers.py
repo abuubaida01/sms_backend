@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Depends, Request
+from fastapi import APIRouter, HTTPException, status, Depends, Request, BackgroundTasks
 from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin, SchoolCreate, AdminUserCreate
 from fastapi.responses import JSONResponse
 from app.db.config import SessionDep
@@ -7,7 +7,6 @@ from app.account.utils import create_tokens, revoke_refresh_token, verify_refres
 from app.account.models import User
 from app.account.deps import get_current_user, require_admin
 from app.school.repository import AdminCreate, AdminRepository
-from app.teacher.services import create, CreateTeacher
 
 router = APIRouter()
 
@@ -81,8 +80,13 @@ async def refresh_token(session: SessionDep, request: Request):
   return response
 
 @router.post("/send-verification-email")
-async def send_verification_email(user: User = Depends(get_current_user)):
-  return await email_verfication_send(user)
+async def send_verification_email( 
+  session: SessionDep, 
+  background_tasks: BackgroundTasks, 
+  user: User = Depends(get_current_user)
+  ):
+  return await email_verfication_send(session, user, background_tasks)
+
 
 @router.get("/verify-email")
 async def verify_email(session: SessionDep, token:str):

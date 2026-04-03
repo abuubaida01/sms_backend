@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, SecretStr
+import re
 from typing import Optional
 
 class UserBase(BaseModel):

@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     DB_HOST: str = config("DB_HOST")
     DEBUG: bool = config('DEBUG').lower() == 'true'
 
+    # Email
+    EMAIL_HOST_USER: str = config("EMAIL_HOST_USER")
+    EMAIL_HOST_PASSWORD: str = config("EMAIL_HOST_PASSWORD")
+    EMAIL_PORT: int = config("EMAIL_PORT", default=587, cast=int)
+    EMAIL_HOST: str = config("EMAIL_HOST")
+    EMAIL_FROM: str = config("EMAIL_FROM")
+    
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_TIME_MIN: int = 5

@@ -1,0 +1,48 @@
+<html>
+    <body style="margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; line-height: 1.6;">
+        <div style="max-width: 600px; margin: 20px auto; background: #f7fafc; border-radius: 12px; padding: 30px 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+            <header style="text-align: center; margin-bottom: 40px;">
+                <h1 style="color: #2d3748; font-size: 24px; margin: 0;">Your Donation Status</h1>
+            </header>
+
+            <div style="background: white; border-radius: 8px; padding: 40px 30px; margin: 0 auto 30px; text-align: center;">
+                <div style="color: #4a5568; margin-bottom: 30px;">
+                    {{ message }}
+                </div>
+
+                {% if url %}
+                    <a href="{{ url }}"
+                    style="display: inline-block; background: #4299e1; color: white; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: 500; transition: background 0.3s; margin-bottom: 25px;"
+                    onmouseover="this.style.backgroundColor='#3182ce'"
+                    onmouseout="this.style.backgroundColor='#4299e1'">
+                        checkout post
+                    </a>
+                {% endif %}
+            </div>
+
+            <footer style="background-color: #f7fafc; padding: 20px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
+                <div style="margin: 15px 0;">
+                    <a href="https://www.facebook.com/AddaZakat/" style="margin: 0 8px; text-decoration: none;" aria-label="Facebook">
+                        Facebook
+                    </a>
+                    <a href="https://www.instagram.com/addazakat/" style="margin: 0 8px; text-decoration: none;" aria-label="Instagram">
+                        Instagram
+                    </a>
+                    <a href="https://x.com/addazakat" style="margin: 0 8px; text-decoration: none;" aria-label="X (Twitter)">
+                        X (Twitter)
+                    </a>
+                    <a href="https://www.linkedin.com/company/addazakat/" style="margin: 0 8px; text-decoration: none;" aria-label="LinkedIn">
+                        LinkedIn
+                    </a>
+                    <a href="https://youtube.com/@addazakat" style="margin: 0 8px; text-decoration: none;" aria-label="YouTube">
+                        YouTube
+                    </a>
+                </div>
+
+                
+            </footer>
+        </div>
+    </body>
+</html>
+
+

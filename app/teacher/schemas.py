@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, SecretStr, field_validator, Field
+import re
 from typing import Optional
 
 class AdminUserOut(BaseModel):
@@ -40,3 +41,33 @@ class BulkUploadResult(BaseModel):
     success: bool
     errors: list[RowError]
     message: str
+
+
+
+
+class PasswordField(BaseModel):
+    password: SecretStr = Field(..., min_length=8) 
+
+    # @field_validator('password')
+    # @classmethod
+    # def password_complexity(cls, v: SecretStr) -> SecretStr:
+    #     # Convert SecretStr back to string for inspection
+    #     password_str = v.get_secret_value()
+        
+    #     if not re.search(r'[A-Z]', password_str):
+    #         raise ValueError('Must contain uppercase letter')
+    #     if not re.search(r'[0-9]', password_str):
+    #         raise ValueError('Must contain digit')
+    #     if not re.search(r'[\W_]', password_str):
+    #         raise ValueError('Must contain special character')
+    #     return v
+    
+
+class SendTokenToSeacher(PasswordField): 
+  email: EmailStr
+  school_id: int
+
+
+class VerifyToken(BaseModel): 
+    email: EmailStr
+    token: str 

@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends, status, Query, UploadFile, File
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, status, Query, UploadFile, File, BackgroundTasks
 from app.db.config import SessionDep
 from app.account.deps import get_current_user
 from app.teacher import schemas as sc
 from app.teacher.services import create, list_by_school, get_by_id, delete_one_teacher, restore_one_teacher, create_user_without_password, bulk_upload_teachers 
 from app.common.exceptions import BadRequestException
+from app.teacher import services as sv
+
 
 router = APIRouter(prefix="/api/teacher", tags=["Teachers"])
 
@@ -93,3 +97,13 @@ async def restore_teacher(
     user=Depends(get_current_user),
 ):
     return await restore_one_teacher(session, id)
+
+
+@router.post('/send-token-to-teacher/', status_code=status.HTTP_200_OK)
+async def send_token_to_teacher(session: SessionDep, data: sc.SendTokenToSeacher, background_tasks: BackgroundTasks): 
+    return await sv.send_token_to_teacher_email_for_verification(session, data, background_tasks)
+
+
+@router.post('/verify-teacher-token/', status_code=status.HTTP_200_OK)
+async def verify_teacher_token(session: SessionDep, data: sc.VerifyToken): 
+    return await sv.verify_teacher_email_verification_token(session=session, request=data)

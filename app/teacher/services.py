@@ -2,16 +2,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload, joinedload
 from app.teacher.models import Teacher, TeacherBranchAssignment
-from app.teacher.schemas import CreateTeacher, MakeUserTeacher, TeacherOut, RowError, BulkUploadResult 
+from app.teacher import schemas as sc
 from app.common.exceptions import NotFoundException, ConflictException, BadRequestException
 from app.account.models import User
+from app.account.utils import get_user_by_email, hash_password
 from app.common.enums import UserTypes
 import pandas as pd
 import io
 from typing import Dict, List
 from pydantic import ValidationError
+from app.account.services import email_verfication_send, verify_email_token
 
-async def create(session: AsyncSession, data: MakeUserTeacher) -> Teacher:
+async def create(session: AsyncSession, data: sc.MakeUserTeacher) -> Teacher:
     # 1. Check if teacher profile exists for this user
     stmt = select(Teacher).where(Teacher.user_id == data.user_id)
     result = await session.execute(stmt)
@@ -69,7 +71,7 @@ async def get_by_id(session: AsyncSession, id: int) -> Teacher:
     return teacher
 
 
-async def list_by_school(session: AsyncSession, school_id: int) -> list[TeacherOut]:
+async def list_by_school(session: AsyncSession, school_id: int) -> list[sc.TeacherOut]:
     stmt = (
         select(Teacher)
         .join(TeacherBranchAssignment)
@@ -98,7 +100,7 @@ async def restore_one_teacher(session: AsyncSession, obj_id: int) -> bool:
 
 async def create_user_without_password(
     session: AsyncSession,
-    data: CreateTeacher,
+    data: sc.CreateTeacher,
     school_id: int
 ) -> Teacher: # Changed return type to Teacher to include everything
     
@@ -122,7 +124,7 @@ async def create_user_without_password(
     # 3. Use the new ID to create Teacher and Assignment
     teacher_profile = await create(
         session=session,
-        data=MakeUserTeacher(user_id=new_user.id, school_id=school_id),
+        data=sc.MakeUserTeacher(user_id=new_user.id, school_id=school_id),
     )
     
     return teacher_profile
@@ -160,22 +162,22 @@ async def bulk_upload_teachers(
     file_bytes: bytes,
     filename: str,
     school_id: int,
-) -> BulkUploadResult:
+) -> sc.BulkUploadResult:
 
     df = _parse_file(file_bytes, filename)
     
     REQUIRED_COLUMNS = {"Fullname", "Email"}
     missing = REQUIRED_COLUMNS - set(df.columns)
     if missing:
-        return BulkUploadResult(total_rows=0, success=False, errors=[...], message="...")
+        return sc.BulkUploadResult(total_rows=0, success=False, errors=[...], message="...")
 
     COLUMN_MAPPING = {"Fullname": "fullname", "Email": "email"}
     df = df.rename(columns=COLUMN_MAPPING)
     df["email"] = df["email"].astype(str).str.strip().str.lower()
     df["fullname"] = df["fullname"].astype(str).str.strip()
 
-    errors: list[RowError] = []
-    validated_rows: list[CreateTeacher] = []
+    errors: list[sc.RowError] = []
+    validated_rows: list[sc.CreateTeacher] = []
     seen_emails_in_file = set()
 
     for index, row in df.iterrows():
@@ -183,21 +185,21 @@ async def bulk_upload_teachers(
         row_data = row.where(pd.notna(row), None).to_dict()
         
         try:
-            validated = CreateTeacher(**row_data)
+            validated = sc.CreateTeacher(**row_data)
             
             # Check for duplicates within the file itself
             if validated.email in seen_emails_in_file:
-                errors.append(RowError(row=row_num, column="email", error="Duplicate email in sheet"))
+                errors.append(sc.RowError(row=row_num, column="email", error="Duplicate email in sheet"))
                 continue
                 
             seen_emails_in_file.add(validated.email)
             validated_rows.append((row_num, validated))
         except ValidationError as e:
             for err in e.errors():
-                errors.append(RowError(row=row_num, column=str(err["loc"][0]), error=err["msg"]))
+                errors.append(sc.RowError(row=row_num, column=str(err["loc"][0]), error=err["msg"]))
 
     if errors:
-        return BulkUploadResult(total_rows=len(df), success=False, errors=errors, message="Validation failed")
+        return sc.BulkUploadResult(total_rows=len(df), success=False, errors=errors, message="Validation failed")
 
     emails_in_file = [row.email.lower() for _, row in validated_rows]
     
@@ -205,7 +207,7 @@ async def bulk_upload_teachers(
     user_map, already_assigned = await _get_existing_context(session, emails_in_file, school_id)
 
     # 3. Process Logic
-    errors: List[RowError] = []
+    errors: List[sc.RowError] = []
     new_users: List[User] = []
     users_needing_teacher_profile: List[User] = []
     teachers_needing_branch_assignment: List[Teacher] = []
@@ -215,7 +217,7 @@ async def bulk_upload_teachers(
 
         # Check: Is this person already a teacher at this branch?
         if email in already_assigned:
-            errors.append(RowError(row=row_num, column="email", error="Already a teacher in this branch"))
+            errors.append(sc.RowError(row=row_num, column="email", error="Already a teacher in this branch"))
             continue
 
         # Check: Does the User exist?
@@ -246,7 +248,7 @@ async def bulk_upload_teachers(
             teachers_needing_branch_assignment.append(target_user.teacher)
 
     if errors:
-        return BulkUploadResult(total_rows=len(df), success=False, errors=errors, message="Duplicates found")
+        return sc.BulkUploadResult(total_rows=len(df), success=False, errors=errors, message="Duplicates found")
 
     # 4. Atomic Database Saves
     try:
@@ -272,7 +274,7 @@ async def bulk_upload_teachers(
         # Final Commit
         await session.commit()
         
-        return BulkUploadResult(
+        return sc.BulkUploadResult(
             total_rows=len(df),
             success=True,
             errors=[],
@@ -282,7 +284,7 @@ async def bulk_upload_teachers(
     except Exception as e:
         await session.rollback()
         # Log error here
-        return BulkUploadResult(total_rows=len(df), success=False, errors=[], message=f"Critical Database Error: {str(e)}")
+        return sc.BulkUploadResult(total_rows=len(df), success=False, errors=[], message=f"Critical Database Error: {str(e)}")
 
 
 def _parse_file(file_bytes: bytes, filename: str) -> pd.DataFrame:
@@ -292,3 +294,45 @@ def _parse_file(file_bytes: bytes, filename: str) -> pd.DataFrame:
         return pd.read_excel(io.BytesIO(file_bytes), dtype={"Roll Number": str})
     else:
         raise BadRequestException("Only .csv and .xlsx files are supported")
+    
+
+async def send_token_to_teacher_email_for_verification(
+    session: AsyncSession,
+    request: sc.SendTokenToSeacher,
+    background_tasks: BackgroundTasks,
+    ) -> User:
+
+    # 1. Resolve user
+    user_result = await session.execute(
+        select(User).where(User.email == request.email)
+    )
+    user = user_result.scalar_one_or_none()
+    if not user:
+        raise BadRequestException("User not found")
+
+    if user.is_active: 
+        raise BadRequestException("User is already active")
+    
+    # 2. Check teacher exists AND belongs to the requested school — single query
+    assignment_result = await session.execute(
+        select(Teacher)
+        .join(TeacherBranchAssignment, TeacherBranchAssignment.teacher_id == Teacher.id)
+        .where(
+            Teacher.user_id                    == user.id,
+            TeacherBranchAssignment.school_id  == request.school_id,
+        )
+    )
+    teacher = assignment_result.scalar_one_or_none()
+    if not teacher:
+        raise BadRequestException("You are not registered with this school")
+
+    user.hashed_password = hash_password(request.password.get_secret_value())
+    session.add(user)
+    await session.commit()
+
+    resp = await email_verfication_send(session=session, user=user, background_tasks=background_tasks)
+    return resp
+
+
+async def verify_teacher_email_verification_token(session: AsyncSession, request: sc.VerifyToken): 
+    return await verify_email_token(session=session, token=request.token)
