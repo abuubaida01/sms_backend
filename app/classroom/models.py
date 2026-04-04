@@ -5,18 +5,15 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 import sqlalchemy as sa 
 from typing import List, TYPE_CHECKING
 from app.db.base import Base, TimestampMixin
-from app.teacher.models import teacher_class_association
 
 if TYPE_CHECKING:
-    from app.school.models import School
-    from app.teacher.models import Teacher
+    from app.school.models import School, SchoolTeacher
     from app.student.models import Student
 
 
 class ClassRoom(Base, TimestampMixin):
     __tablename__ = "classes"
     __table_args__ = (
-        # Two classes in the same branch cannot share a name
         sa.UniqueConstraint("school_id", "name", name="uq_class_branch_name"),
     )
 
@@ -26,7 +23,9 @@ class ClassRoom(Base, TimestampMixin):
 
     school:   Mapped["School"]  = relationship("School", back_populates="classes")
     students: Mapped[List["Student"]] = relationship("Student", back_populates="classroom")
-    teachers: Mapped[List["Teacher"]] = relationship(
-        "Teacher", secondary=teacher_class_association, back_populates="assigned_classes"
+    teachers: Mapped[List["SchoolTeacher"]] = relationship(
+        "SchoolTeacher",
+        secondary="teacher_class_association",
+        back_populates="assigned_classes"
     )
 

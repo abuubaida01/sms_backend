@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 from app.attendance.models import Attendance, AttendanceRecord
 from app.attendance import schemas as sc
 from app.classroom.models import ClassRoom
-from app.teacher.models import Teacher
+from app.school.models import SchoolTeacher
 from app.common.exceptions import NotFoundException, ConflictException
 from datetime import date
 
@@ -25,9 +25,9 @@ class AttendanceRepository:
             raise NotFoundException("Classroom not found")
         return classroom
 
-    async def _get_teacher_by_user(self, user_id: int) -> Teacher | None:
+    async def _get_teacher_by_user(self, user_id: int) -> SchoolTeacher | None:
         result = await self.session.execute(
-            select(Teacher).where(Teacher.user_id == user_id)
+            select(SchoolTeacher).where(SchoolTeacher.user_id == user_id)
         )
         return result.scalar_one_or_none()
 

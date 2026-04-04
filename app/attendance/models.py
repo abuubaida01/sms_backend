@@ -9,7 +9,8 @@ from app.common.enums import AttendanceStatus
 
 if TYPE_CHECKING:
     from app.student.models import Student
-    from app.classroom.models import ClassRoom, Teacher
+    from app.classroom.models import ClassRoom
+    from app.school.models import SchoolTeacher
 
 class Attendance(Base, TimestampMixin):
 
@@ -27,14 +28,14 @@ class Attendance(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True) 
     date: Mapped[date] = mapped_column(Date, default=lambda: datetime.now(timezone.utc).date(), nullable=False)
     class_id: Mapped[int] = mapped_column(ForeignKey("classes.id",   ondelete="CASCADE"))
-    teacher_id: Mapped[Optional[int]] = mapped_column(ForeignKey("teachers.id",  ondelete="SET NULL"), nullable=True)
+    teacher_id: Mapped[Optional[int]] = mapped_column(ForeignKey("school_teachers.id",  ondelete="SET NULL"), nullable=True)
     total_presents: Mapped[int] = mapped_column(default=0)
     total_absents:  Mapped[int] = mapped_column(default=0)
 
     # Relationships
     records: Mapped[List["AttendanceRecord"]] = relationship("AttendanceRecord", back_populates="attendance")
     classroom: Mapped["ClassRoom"] = relationship("ClassRoom")
-    teacher:   Mapped[Optional["Teacher"]] = relationship("Teacher")
+    teacher:   Mapped[Optional["SchoolTeacher"]] = relationship("SchoolTeacher", back_populates="attendance_sessions")
 
 
 class AttendanceRecord(Base):

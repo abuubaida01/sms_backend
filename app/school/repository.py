@@ -2,7 +2,7 @@ from app.school.models import School, SchoolAdmin
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload, joinedload
-from app.school.schemas import SchoolUpdate, AdminCreate
+from app.school.schemas.school_schemas import SchoolUpdate, AdminCreate
 from app.school.exceptions import NotFoundException, PermissionException, ConflictException
 from typing import Optional
 

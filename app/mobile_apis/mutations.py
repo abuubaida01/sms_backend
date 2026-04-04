@@ -2,14 +2,14 @@ import strawberry
 from strawberry.types import Info
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import BackgroundTasks, Response
-from app.teacher.services import (
+from app.school.services.teacher_services import (
     send_token_to_teacher_email_for_verification, 
     verify_teacher_email_verification_token
 )
 from app.account.services import authenticate_user
 from app.account.utils import create_tokens, verify_refresh_token
 from app.account.schemas import UserLogin
-from app.teacher.schemas import SendTokenToSeacher, VerifyToken
+from app.school.schemas.teacher_schemas import SendTokenToSeacher, VerifyToken
 from app.mobile_apis.types import UserType, BaseResponse, SendTokenInput, VerifyTokenInput, LoginInput, LoginResponse
 
 @strawberry.type

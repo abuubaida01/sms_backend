@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.school.schemas import SchoolCreate
+from app.school.schemas.school_schemas import SchoolCreate
 from app.school.repository import SchoolRepository
 from app.school.exceptions import SchoolAlreadyExistsError
 from app.school.models import School

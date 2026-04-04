@@ -6,8 +6,7 @@ from app.db.base import Base, TimestampMixin
 from app.common.enums import UserTypes, VerificationTokenType
 
 if TYPE_CHECKING:
-    from app.school.models import School, SchoolAdmin
-    from app.classroom.models import Teacher
+    from app.school.models import School, SchoolAdmin, SchoolTeacher
 
 
 class User(Base, TimestampMixin):
@@ -29,13 +28,14 @@ class User(Base, TimestampMixin):
 
     my_schools: Mapped[List["School"]] = relationship("School", back_populates="owner")
     admin: Mapped[List["SchoolAdmin"]] = relationship("SchoolAdmin", back_populates="user")
-    teacher: Mapped[Optional["Teacher"]] = relationship("Teacher", back_populates="user")
 
     verification_tokens: Mapped[List["VerificationToken"]] = relationship(
         "VerificationToken",
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    school_teachers: Mapped[List["SchoolTeacher"]] = relationship("SchoolTeacher", back_populates="user")
 
 
 class VerificationToken(Base):

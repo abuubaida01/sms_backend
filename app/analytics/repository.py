@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 from app.school.models import School, SchoolAdmin
 from app.classroom.models import ClassRoom
 from app.student.models import Student
-from app.teacher.models import TeacherBranchAssignment
+from app.school.models import SchoolTeacher
 from app.attendance.models import Attendance
 from app.common.exceptions import NotFoundException, PermissionException
 
@@ -70,8 +70,8 @@ class AnalyticsRepository:
 
     async def _count_teachers(self, school_id: int) -> int:
         result = await self.session.execute(
-            select(func.count(func.distinct(TeacherBranchAssignment.teacher_id)))
-            .join(School, School.id == TeacherBranchAssignment.school_id)
+            select(func.count(func.distinct(SchoolTeacher.user_id)))
+            .join(School, School.id == SchoolTeacher.school_id)
             .where(School.id == school_id)
         )
         return result.scalar_one()
