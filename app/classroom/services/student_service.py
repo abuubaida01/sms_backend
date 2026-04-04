@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from app.student.models import Student
-from app.student.schemas import CreateStudent, UpdateStudent, RowError, BulkUploadResult
+from app.classroom.models import Student
+from app.classroom.schemas.student_schema import CreateStudent, UpdateStudent, RowError, BulkUploadResult
 from app.common.exceptions import NotFoundException, BadRequestException
 from pydantic import ValidationError
 import io 
