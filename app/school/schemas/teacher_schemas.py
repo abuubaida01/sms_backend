@@ -71,3 +71,17 @@ class SendTokenToSeacher(PasswordField):
 class VerifyToken(BaseModel): 
     email: EmailStr
     token: str 
+
+class StudentOut(BaseModel):
+    student_id: int 
+    student_name: str 
+
+class ClassroomData(BaseModel):
+    classroom_id: int 
+    classroom_name: str 
+    students: list[StudentOut]
+
+class TeacherClassroomData(BaseModel):
+    teacher_id: int 
+    teacher_name: str 
+    classrooms: list[ClassroomData]

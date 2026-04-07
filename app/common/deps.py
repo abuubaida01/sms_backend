@@ -54,4 +54,10 @@ async def require_school_owner(user: User = Depends(get_current_user)):
 async def require_school_branch_admin(user: User = Depends(get_current_user)): 
   if not user.is_active and UserTypes.school_admin != user.user_type: 
     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="School branch admin access required")
-  
+  return user
+
+
+async def required_teacher(user: User = Depends(get_current_user)): 
+  if not user.is_active and UserTypes.teacher != user.user_type: 
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Teacher access required")
+  return user

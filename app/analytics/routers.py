@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 from app.db.config import SessionDep
-from app.account.deps import get_current_user
+from app.common.deps import get_current_user
 from app.analytics.repository import AnalyticsRepository
 
 router = APIRouter()

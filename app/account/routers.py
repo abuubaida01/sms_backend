@@ -5,7 +5,7 @@ from app.db.config import SessionDep
 from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token, create_user_without_password
 from app.account.utils import create_tokens, revoke_refresh_token, verify_refresh_token
 from app.account.models import User
-from app.account.deps import get_current_user, require_admin
+from app.common.deps import get_current_user, require_admin
 from app.school.repository import AdminCreate, AdminRepository
 
 router = APIRouter()

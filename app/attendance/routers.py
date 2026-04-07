@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status, Query
 from app.db.config import SessionDep
-from app.account.deps import get_current_user
+from app.common.deps import get_current_user
 from app.attendance import schemas as sc
 from app.attendance.repository import AttendanceRepository
 from datetime import date

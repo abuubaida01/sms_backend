@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, status, Query, UploadFile, File, BackgroundTasks
 from app.db.config import SessionDep
-from app.account.deps import get_current_user
+from app.common.deps import get_current_user, required_teacher
 from app.school.schemas import teacher_schemas as sc
 from app.school.services import teacher_services as sv
 from app.common.exceptions import BadRequestException
@@ -16,7 +16,7 @@ async def add_teacher(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await create(session, data)
+    return await sv.create(session, data)
 
 
 
@@ -31,7 +31,7 @@ async def register_teacher_user(
     session: SessionDep,
     current_user=Depends(get_current_user),
 ):
-    new_user = await create_user_without_password(session=session, data=payload, school_id=school_id)
+    new_user = await sv.create_user_without_password(session=session, data=payload, school_id=school_id)
     return new_user
 
 
@@ -52,7 +52,7 @@ async def bulk_upload(
     if len(file_bytes) > MAX_FILE_SIZE:
         raise BadRequestException("File too large. Max size is 5MB")
 
-    return await bulk_upload_teachers(
+    return await sv.bulk_upload_teachers(
         session=session,
         file_bytes=file_bytes,
         filename=file.filename,
@@ -66,7 +66,7 @@ async def get_teacher(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await get_by_id(session, id)
+    return await sv.get_by_id(session, id)
 
 
 @router.get("/list/{school_id}", response_model=list[sc.TeacherOut])
@@ -77,7 +77,7 @@ async def list_teachers(
     limit: int = Query(default=5, ge=1, le=100),
     page: int = Query(default=1, ge=1),
 ):
-    return await list_by_school(session, school_id)
+    return await sv.list_by_school(session, school_id)
 
 
 @router.delete('/{id}', status_code=status.HTTP_204_NO_CONTENT)
@@ -86,7 +86,7 @@ async def delete_teacher(
     session: SessionDep, 
     user=Depends(get_current_user)
 ): 
-    return await delete_one_teacher(session, id)
+    return await sv.delete_one_teacher(session, id)
 
 
 @router.post("/restore/{id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -95,7 +95,7 @@ async def restore_teacher(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await restore_one_teacher(session, id)
+    return await sv.restore_one_teacher(session, id)
 
 
 @router.post('/send-token-to-teacher/', status_code=status.HTTP_200_OK)
@@ -106,3 +106,12 @@ async def send_token_to_teacher(session: SessionDep, data: sc.SendTokenToSeacher
 @router.post('/verify-teacher-token/', status_code=status.HTTP_200_OK)
 async def verify_teacher_token(session: SessionDep, data: sc.VerifyToken): 
     return await sv.verify_teacher_email_verification_token(session=session, request=data)
+
+
+@router.get('/get-teacher-classrooms-data/{teacher_id}', response_model=sc.TeacherClassroomData)
+async def get_teacher_classroom_student_data(
+    session: SessionDep, 
+    teacher_id: int, 
+    user=Depends(required_teacher)
+    ):
+    return await sv.get_teacher_classroom_student_data(session, teacher_id)

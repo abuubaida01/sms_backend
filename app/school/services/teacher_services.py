@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload, joinedload
 from app.school.models import SchoolTeacher
 from app.school.schemas import teacher_schemas as sc
+from app.classroom.models import ClassRoom
 from app.common.exceptions import NotFoundException, ConflictException, BadRequestException
 from app.account.models import User
 from app.account.utils import get_user_by_email, hash_password
@@ -135,7 +136,7 @@ async def _get_existing_context(session: AsyncSession, emails: List[str], school
     # Track who is already assigned to THIS specific school
     already_assigned_emails = set()
     for u in users:
-        if u.teacher:
+        if u.school_teachers:
             for assignment in u.school_teachers:
                 if assignment.school_id == school_id:
                     already_assigned_emails.add(u.email.lower())
@@ -301,3 +302,37 @@ async def send_token_to_teacher_email_for_verification(
 
 async def verify_teacher_email_verification_token(session: AsyncSession, request: sc.VerifyToken): 
     return await verify_email_token(session=session, token=request.token)
+
+
+async def get_teacher_classroom_student_data(session: AsyncSession, teacher_id: int) -> sc.TeacherClassroomData:
+    stmt = (
+        select(SchoolTeacher)
+        .where(SchoolTeacher.id == teacher_id)
+        .options(
+            selectinload(SchoolTeacher.user),
+            selectinload(SchoolTeacher.assigned_classes).selectinload(ClassRoom.students)
+        )
+    )
+    result = await session.execute(stmt)
+    teacher = result.scalar_one_or_none()
+    
+    if not teacher:
+        raise BadRequestException("Teacher not found")
+    
+    classrooms_data = [
+        sc.ClassroomData(
+            classroom_id=classroom.id,
+            classroom_name=classroom.name,
+            students=[
+                sc.StudentOut(student_id=s.id, student_name=s.name)
+                for s in classroom.students if not s.is_deleted
+            ]
+        )
+        for classroom in teacher.assigned_classes if not classroom.is_deleted
+    ]
+    
+    return sc.TeacherClassroomData(
+        teacher_id=teacher.id,
+        teacher_name=teacher.user.fullname,
+        classrooms=classrooms_data
+    )

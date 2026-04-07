@@ -3,7 +3,7 @@ from app.school.schemas import school_schemas as sc
 from app.db.config import SessionDep
 from app.school.services.school_services import create_new_school
 from app.school.repository import SchoolRepository, AdminRepository
-from app.account.deps import get_current_user
+from app.common.deps import get_current_user
 import string
 import random
 from app.common.exceptions import PermissionException
