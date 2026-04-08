@@ -78,7 +78,7 @@ class Mutation:
             value=tokens["access_token"],
             httponly=True,
             secure=True,
-            samesite="lax",
+            samesite="none",
             max_age=60*60*24*7
         )
         response.set_cookie(
@@ -86,7 +86,7 @@ class Mutation:
             value=tokens["refresh_token"],
             httponly=True,
             secure=True,
-            samesite="lax",
+            samesite="none",
             max_age=60*60*24*7
         )
 
@@ -129,7 +129,7 @@ class Mutation:
             value=tokens["access_token"],
             httponly=True,
             secure=True,
-            samesite="lax",
+            samesite="none",
             max_age=60*60*24*7
         )
         response.set_cookie(
@@ -137,7 +137,7 @@ class Mutation:
             value=tokens["refresh_token"],
             httponly=True,
             secure=True,
-            samesite="lax",
+            samesite="none",
             max_age=60*60*24*7
         )
 
