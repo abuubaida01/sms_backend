@@ -29,6 +29,14 @@ class TeacherOut(BaseModel):
         from_attributes = True
 
 
+class TeacherOutV2(BaseModel):
+    id: int
+    user_id: int
+    user: AdminUserOut
+    class_ids: list[str]
+
+    class Config:
+        from_attributes = True
 
 class RowError(BaseModel):
     row: int
@@ -85,3 +93,10 @@ class TeacherClassroomData(BaseModel):
     teacher_id: int 
     teacher_name: str 
     classrooms: list[ClassroomData]
+
+
+class UpdateTeacher(BaseModel):
+    email: EmailStr
+    fullname: str
+    class_ids: list[int] 
+    school_id: int

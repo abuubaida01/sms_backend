@@ -26,9 +26,15 @@ class UpdateStudent(BaseModel):
     gender: Optional[StudentGender] = None
     address: Optional[str] = None
 
+class ClassOut(BaseModel): 
+    id: int 
+    name: str
+
+    class Config:
+        from_attributes = True
+
 class StudentOut(BaseModel):
     id: int
-    class_id: Optional[int]
     roll_number: str
     name: str
     dob: Optional[date]

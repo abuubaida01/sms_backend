@@ -2,7 +2,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload, joinedload
-from app.school.models import SchoolTeacher
+from app.school.models import SchoolTeacher, teacher_class_association
 from app.school.schemas import teacher_schemas as sc
 from app.classroom.models import ClassRoom
 from app.common.exceptions import NotFoundException, ConflictException, BadRequestException
@@ -58,16 +58,25 @@ async def get_by_id(session: AsyncSession, id: int) -> SchoolTeacher:
     return teacher
 
 
-async def list_by_school(session: AsyncSession, school_id: int) -> list[sc.TeacherOut]:
+async def list_by_school(session: AsyncSession, school_id: int) -> list[sc.TeacherOutV2]:
     stmt = (
         select(SchoolTeacher)
         .join(User)
         .where(SchoolTeacher.school_id == school_id, SchoolTeacher.is_deleted == False) # noqa
         .options(selectinload(SchoolTeacher.user))
+        .options(selectinload(SchoolTeacher.assigned_classes))
+
     )
-    result = await session.execute(stmt)
-    rsutls = list(result.scalars().all())
-    return rsutls
+    query = await session.execute(stmt)
+    resutls = list()
+    for teacher in query.scalars().all():
+        resutls.append(sc.TeacherOutV2(
+            id=teacher.id,
+            user_id=teacher.user_id,
+            user=teacher.user,
+            class_ids=[classroom.name for classroom in teacher.assigned_classes]
+        ))
+    return resutls
 
 
 async def delete_one_teacher(session: AsyncSession, obj_id: int) -> bool: 
@@ -336,3 +345,72 @@ async def get_teacher_classroom_student_data(session: AsyncSession, teacher_id: 
         teacher_name=teacher.user.fullname,
         classrooms=classrooms_data
     )
+
+
+async def get_teachers_by_classroom_and_school(
+    session: AsyncSession, classroom_id: int, school_id: int
+) -> list[sc.TeacherOutV2]:
+    # get all teadchers where classroom_id is and school_id is found
+    query = (
+        select(SchoolTeacher)
+        .join(
+            teacher_class_association,
+            teacher_class_association.c.school_teacher_id == SchoolTeacher.id
+        )
+        .where(
+            teacher_class_association.c.class_id == classroom_id,
+            SchoolTeacher.school_id == school_id,
+        )
+        .options(
+            selectinload(SchoolTeacher.user),
+            selectinload(SchoolTeacher.assigned_classes),
+        )
+        .order_by(SchoolTeacher.created_at.desc())
+    )
+    result = await session.execute(query)
+    resutls = list()
+    for teacher in result.scalars().unique().all():
+        resutls.append(sc.TeacherOutV2(
+            id=teacher.id,
+            user_id=teacher.user_id,
+            user=teacher.user,
+            class_ids=[classroom.name for classroom in teacher.assigned_classes]
+        ))
+    return resutls
+
+async def update_teacher_information(
+    session: AsyncSession, id: int, data: sc.UpdateTeacher
+) -> SchoolTeacher:
+
+    # Fetch teacher
+    result = await session.execute(
+        select(SchoolTeacher)
+        .where(SchoolTeacher.id == id)
+        .options(
+            selectinload(SchoolTeacher.user),
+            selectinload(SchoolTeacher.assigned_classes),
+        )
+    )
+    teacher = result.scalar_one_or_none()
+    if not teacher:
+        raise BadRequestException("Teacher not found")
+
+    # Update user fields
+    teacher.user.email = data.email
+    teacher.user.fullname = data.fullname
+
+    # Update assigned class
+    if data.class_ids:
+        classes_result = await session.execute(
+            select(ClassRoom).where(ClassRoom.id.in_(data.class_ids))
+        )
+        classrooms = classes_result.scalars().all()
+        if len(classrooms) != len(data.class_ids):
+            raise BadRequestException("One or more classrooms not found")
+        
+        teacher.assigned_classes = list(classrooms)  
+        
+    session.add(teacher)
+    await session.commit()
+    await session.refresh(teacher)  
+    return teacher

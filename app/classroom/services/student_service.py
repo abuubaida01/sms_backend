@@ -1,11 +1,16 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
 from app.classroom.models import Student
 from app.classroom.schemas.student_schema import CreateStudent, UpdateStudent, RowError, BulkUploadResult
 from app.common.exceptions import NotFoundException, BadRequestException
 from pydantic import ValidationError
 import io 
 import pandas as pd 
+from fastapi_pagination.ext.sqlalchemy import paginate
+from fastapi_pagination import Page, Params
+from app.classroom.schemas import student_schema as sc
 
 
 async def create(session: AsyncSession, data: CreateStudent) -> Student:
@@ -24,11 +29,13 @@ async def get_by_id(session: AsyncSession, id: int) -> Student:
         raise NotFoundException(f"Student {id} not found")
     return student
 
-async def list_by_class(session: AsyncSession, class_id: int) -> list[Student]:
-    result = await session.execute(
-        select(Student).where(Student.class_id == class_id, Student.is_deleted == False) # noqa 
+async def list_by_class(session: AsyncSession, class_id: int, params: Params) -> Page[sc.StudentOut]:
+    query = (
+        select(Student)
+        .where(Student.class_id == class_id, Student.is_deleted == False) # noqa 
+        .order_by(Student.id)
     )
-    return list(result.scalars().all())
+    return await paginate(session, query, params)
 
 async def update(session: AsyncSession, id: int, data: UpdateStudent) -> Student:
     student = await get_by_id(id)

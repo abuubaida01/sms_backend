@@ -4,6 +4,7 @@ from app.common.deps import get_current_user
 from app.classroom.schemas import student_schema as sc
 from app.classroom.services.student_service import create, get_by_id, list_by_class, update, bulk_upload, delete_one_student, restore_one_student
 from app.common.exceptions import BadRequestException
+from fastapi_pagination import Page, Params
 
 router = APIRouter()
 
@@ -25,15 +26,14 @@ async def get_student(
     return await get_by_id(session=session, id=id)
 
 
-@router.get("/list/{class_id}", response_model=list[sc.StudentOut])
+@router.get("/list/{class_id}", response_model=Page[sc.StudentOut])
 async def list_students(
     class_id: int,             
     session: SessionDep,
     user=Depends(get_current_user),
-    limit: int = Query(default=5, ge=1, le=100),
-    page: int = Query(default=1, ge=1),
+    params: Params = Depends(),
 ):
-    return await list_by_class(session=session, class_id=class_id)
+    return await list_by_class(session=session, class_id=class_id, params=params)
 
 
 @router.patch("/{id}", response_model=sc.StudentOut)
