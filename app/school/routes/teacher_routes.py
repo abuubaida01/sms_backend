@@ -57,7 +57,7 @@ async def bulk_upload(
     )
 
 
-@router.get("/{id}", response_model=sc.TeacherOut)
+@router.get("/{id}", response_model=sc.TeacherOutV3)
 async def get_teacher(
     id: int,
     session: SessionDep,

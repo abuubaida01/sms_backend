@@ -26,11 +26,23 @@ async def create(session: AsyncSession, data: sc.MakeUserTeacher) -> SchoolTeach
     if existing_assignment.scalar_one_or_none():
         raise ConflictException("Teacher already assigned to this branch")
 
-    # 4. Create branch assignment
+    stmt_classes = select(ClassRoom).where(
+        ClassRoom.id.in_(data.class_ids),
+        ClassRoom.school_id == data.school_id,
+    )
+
+    result = await session.execute(stmt_classes)
+    fetched_classes = result.scalars().all()
+
+    if len(fetched_classes) != len(data.class_ids):
+        raise BadRequestException("Some classes were not found or belong to another school")
+
     assignment = SchoolTeacher(
         user_id=data.user_id,
         school_id=data.school_id,
+        assigned_classes=list(fetched_classes)
     )
+
     session.add(assignment)
     
     await session.flush()
@@ -38,24 +50,32 @@ async def create(session: AsyncSession, data: sc.MakeUserTeacher) -> SchoolTeach
     stmt_final = (
         select(SchoolTeacher)
         .where(SchoolTeacher.id == assignment.id)
-        .options(selectinload(SchoolTeacher.user))
+        .options(selectinload(SchoolTeacher.user), 
+                 selectinload(SchoolTeacher.assigned_classes)
+                )
     )
     res = await session.execute(stmt_final)
     return res.scalar_one()
 
 
-async def get_by_id(session: AsyncSession, id: int) -> SchoolTeacher:
+async def get_by_id(session: AsyncSession, id: int) -> sc.TeacherOutV3:
     result = await session.execute(
         select(SchoolTeacher)
-        .options(joinedload(SchoolTeacher.user)) # <--- Add this line
+        .options(joinedload(SchoolTeacher.user))
+        .options(selectinload(SchoolTeacher.assigned_classes))
         .where(SchoolTeacher.id == id)
     )
     teacher = result.scalar_one_or_none()
     
     if not teacher:
         raise NotFoundException(f"Teacher {id} not found")
-        
-    return teacher
+    
+    return sc.TeacherOutV3(
+        id=teacher.id,
+        user_id=teacher.user_id,
+        user=teacher.user,
+        classrooms=teacher.assigned_classes
+    )   
 
 
 async def list_by_school(session: AsyncSession, school_id: int) -> list[sc.TeacherOutV2]:
@@ -65,7 +85,6 @@ async def list_by_school(session: AsyncSession, school_id: int) -> list[sc.Teach
         .where(SchoolTeacher.school_id == school_id, SchoolTeacher.is_deleted == False) # noqa
         .options(selectinload(SchoolTeacher.user))
         .options(selectinload(SchoolTeacher.assigned_classes))
-
     )
     query = await session.execute(stmt)
     resutls = list()
@@ -120,7 +139,7 @@ async def create_user_without_password(
     # 3. Use the new ID to create Teacher and Assignment
     teacher_profile = await create(
         session=session,
-        data=sc.MakeUserTeacher(user_id=new_user.id, school_id=school_id),
+        data=sc.MakeUserTeacher(user_id=new_user.id, school_id=school_id, class_ids=data.class_ids),
     )
     
     return teacher_profile
@@ -162,15 +181,17 @@ async def bulk_upload_teachers(
 
     df = _parse_file(file_bytes, filename)
     
-    REQUIRED_COLUMNS = {"Fullname", "Email"}
+    REQUIRED_COLUMNS = {"Fullname", "Email", "Classroom IDs (comma saperated)"}
     missing = REQUIRED_COLUMNS - set(df.columns)
     if missing:
         return sc.BulkUploadResult(total_rows=0, success=False, errors=[...], message="...")
 
-    COLUMN_MAPPING = {"Fullname": "fullname", "Email": "email"}
+    COLUMN_MAPPING = {"Fullname": "fullname", "Email": "email", "Classroom IDs (comma saperated)": "class_ids"}
     df = df.rename(columns=COLUMN_MAPPING)
     df["email"] = df["email"].astype(str).str.strip().str.lower()
     df["fullname"] = df["fullname"].astype(str).str.strip()
+    df["class_ids"] = df["class_ids"].apply(lambda x: [int(i.strip()) for i in x.split(",") if i.strip()] if isinstance(x, str) and x.strip() else [])
+
 
     errors: list[sc.RowError] = []
     validated_rows: list[sc.CreateTeacher] = []
@@ -205,14 +226,13 @@ async def bulk_upload_teachers(
     # 3. Process Logic
     errors: List[sc.RowError] = []
     new_users: List[User] = []
-    users_needing_teacher_profile: List[User] = []
-    teachers_needing_branch_assignment: List[Teacher] = []
+    bulk_teachers: List[Teacher] = []
 
     for row_num, row_data in validated_rows:
         email = row_data.email.lower()
 
         if email in already_assigned:
-            errors.append(sc.RowError(row=row_num, column="email", error="Already a teacher in this branch"))
+            errors.append(sc.RowError(row=row_num, column="email", error="Already a teacher in this school"))
             continue
 
         target_user = user_map.get(email)
@@ -221,21 +241,34 @@ async def bulk_upload_teachers(
             target_user = User(
                 email=email,
                 fullname=row_data.fullname,
-                user_type=UserTypes.normal,
+                user_type=UserTypes.teacher,
                 is_active=True
             )
             new_users.append(target_user)
             user_map[email] = target_user
             
+        # check if id of classes are valid 
+        fetched_classes = None
+        if row_data.class_ids:
+            stmt = select(ClassRoom).where(ClassRoom.id.in_(row_data.class_ids))
+            result = await session.execute(stmt)
+            fetched_classes = result.scalars().all()
+            valid_class_ids_set = {c.id for c in fetched_classes}
+            not_found_class_ids = set(row_data.class_ids) - valid_class_ids_set
+
+            if not_found_class_ids:
+                errors.append(sc.RowError(row=row_num, column="class_ids", error=f"Invalid class IDs {not_found_class_ids}"))
+                continue
+
+
+        if not target_user.school_teachers:
+            # User exists, but has no Teacher profile
+            if fetched_classes:
+                teacher_profile = SchoolTeacher(user=target_user, school_id=school_id, assigned_classes=list(fetched_classes))
+            else:
+                teacher_profile = SchoolTeacher(user=target_user, school_id=school_id)
+            bulk_teachers.append(teacher_profile)
         
-        elif not target_user.school_teachers:
-            # Case B: User exists (e.g. as a Student or Admin), but has no Teacher profile
-            teacher_profile = SchoolTeacher(user=target_user, school_id=school_id)
-            teachers_needing_branch_assignment.append(teacher_profile)
-        
-        else:
-            # Case C: User is already a Teacher globally, just needs the branch link
-            teachers_needing_branch_assignment.append(target_user.school_teachers)
 
     if errors:
         return sc.BulkUploadResult(total_rows=len(df), success=False, errors=errors, message="Duplicates found")
@@ -245,8 +278,8 @@ async def bulk_upload_teachers(
             session.add_all(new_users)
             await session.flush() 
         
-        if teachers_needing_branch_assignment:
-            session.add_all(teachers_needing_branch_assignment)
+        if bulk_teachers:
+            session.add_all(bulk_teachers)
         
         await session.commit()
         
@@ -254,7 +287,7 @@ async def bulk_upload_teachers(
             total_rows=len(df),
             success=True,
             errors=[],
-            message=f"Successfully created/assigned {len(branch_assignments)} teachers."
+            message=f"Successfully created/assigned {len(bulk_teachers)} teachers."
         )
 
     except Exception as e:

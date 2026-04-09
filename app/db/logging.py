@@ -27,3 +27,6 @@ def setup_logging():
     logging.getLogger("uvicorn").propagate = False
     logging.getLogger("uvicorn.error").propagate = False
     logging.getLogger("uvicorn.access").propagate = False
+
+    logging.getLogger("watchfiles").setLevel(logging.WARNING) 
+    logging.getLogger("httpx").setLevel(logging.WARNING)

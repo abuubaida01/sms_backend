@@ -13,11 +13,13 @@ class AdminUserOut(BaseModel):
 
 class MakeUserTeacher(BaseModel):
     user_id: int
-    school_id: int   # which branch they're being assigned to
+    school_id: int
+    class_ids: list[int]   
     
 class CreateTeacher(BaseModel):
   email: EmailStr
   fullname: str
+  class_ids: list[int] 
 
 
 class TeacherOut(BaseModel):
@@ -34,6 +36,22 @@ class TeacherOutV2(BaseModel):
     user_id: int
     user: AdminUserOut
     class_ids: list[str]
+
+    class Config:
+        from_attributes = True
+
+class ClassroomMinOut(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        from_attributes = True
+
+class TeacherOutV3(BaseModel):
+    id: int
+    user_id: int
+    user: AdminUserOut
+    classrooms: list[ClassroomMinOut]
 
     class Config:
         from_attributes = True
