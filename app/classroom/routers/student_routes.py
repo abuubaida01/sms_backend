@@ -6,7 +6,7 @@ from app.classroom.services.student_service import create, get_by_id, list_by_cl
 from app.common.exceptions import BadRequestException
 from fastapi_pagination import Page, Params
 
-router = APIRouter()
+router = APIRouter(prefix="/api/student", tags=["Student"])
 
 @router.post("/add", status_code=status.HTTP_201_CREATED, response_model=sc.StudentOut)
 async def add_student(

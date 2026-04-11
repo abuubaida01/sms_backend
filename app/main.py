@@ -1,14 +1,18 @@
 from fastapi import FastAPI
 from app.account.routers import router as account_router
-from app.attendance.routers import router as attendance_router
-from app.school.routes.school_routes import router as school_router
-from app.school.routes.teacher_routes import router as teacher_router
+
 from app.analytics.routers import router as analytics_router
 from strawberry.fastapi import GraphQLRouter
 from app.mobile_apis.schemas import schema, get_context
+
+from app.school.routes.school_routes import router as school_router
+from app.school.routes.teacher_routes import router as teacher_router
+from app.school.routes.admin_routes import router as admin_router
+
 from app.classroom.routers.classroom_routes import router as classroom_router
 from app.classroom.routers.student_routes import router as student_router
-from app.school.routes.admin_routes import router as admin_router
+from app.classroom.routers.attendance_routers import router as attendance_router
+
 from fastapi_pagination import add_pagination
 
 from fastapi.middleware.cors import CORSMiddleware

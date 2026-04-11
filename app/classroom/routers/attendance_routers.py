@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, status, Query
 from app.db.config import SessionDep
 from app.common.deps import get_current_user
-from app.attendance import schemas as sc
-from app.attendance.repository import AttendanceRepository
+from app.classroom.schemas import attendance_schemas as sc
+from app.classroom.services import attendance_services as ser
 from datetime import date
 from typing import Optional
 
-router = APIRouter()
+router = APIRouter(prefix="/api/attendance", tags=["Attendance"])
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=sc.AttendanceOut)
@@ -16,7 +16,7 @@ async def mark_attendance(
     user=Depends(get_current_user),
 ):
     """Mark attendance for a class on a given date"""
-    return await AttendanceRepository(session).create(data=data, user_id=user.id)
+    return await ser.create(session=session, data=data, user_id=user.id)
 
 
 @router.get("/{attendance_id}", response_model=sc.AttendanceOut)
@@ -26,7 +26,7 @@ async def get_attendance_session(
     user=Depends(get_current_user),
 ):
     """Get a single attendance session with all student records"""
-    return await AttendanceRepository(session).get_by_id(attendance_id)
+    return await ser.get_by_id(session, attendance_id)
 
 
 @router.get("/", response_model=list[sc.AttendanceSummaryOut])
@@ -41,7 +41,8 @@ async def list_attendance(
     List all attendance sessions for a class.
     Optionally filter by date range: ?from_date=2026-01-01&to_date=2026-03-01
     """
-    return await AttendanceRepository(session).list_by_class(
+    return await ser.list_by_class(
+        session=session,
         class_id=class_id,
         from_date=from_date,
         to_date=to_date,
@@ -56,7 +57,8 @@ async def update_attendance(
     user=Depends(get_current_user),
 ):
     """Replace all records in an attendance session and recalculate totals"""
-    return await AttendanceRepository(session).update(
+    return await ser.update(
+        session=session,
         attendance_id=attendance_id,
         data=data,
     )
@@ -73,7 +75,8 @@ async def get_student_attendance(
     Get all attendance records for a specific student.
     Optionally filter by class: ?class_id=1
     """
-    return await AttendanceRepository(session).get_student_attendance(
+    return await ser.get_student_attendance(
+        session=session,
         student_id=student_id,
         class_id=class_id,
     )
@@ -86,4 +89,4 @@ async def delete_attendance(
     user=Depends(get_current_user),
 ):
     """Delete an attendance session — cascades to all records"""
-    await AttendanceRepository(session).delete(attendance_id)
+    await ser.delete(session, attendance_id)

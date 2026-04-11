@@ -9,7 +9,7 @@ from app.common.deps import get_current_user, require_admin
 from app.school.schemas.admin_schemas import AdminCreate
 from app.school.services import admin_services as adser
 
-router = APIRouter()
+router = APIRouter(prefix="/api/account", tags=["Account"])
 
 
 @router.post("/register-superuser", response_model=UserOut)

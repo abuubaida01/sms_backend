@@ -392,6 +392,7 @@ async def get_teacher_classroom_student_data(session: AsyncSession, teacher_id: 
     return sc.TeacherClassroomData(
         teacher_id=teacher.id,
         teacher_name=teacher.user.fullname,
+        teacher_email=teacher.user.email,
         classrooms=classrooms_data
     )
 
@@ -417,15 +418,15 @@ async def get_teachers_by_classroom_and_school(
         .order_by(SchoolTeacher.created_at.desc())
     )
     result = await session.execute(query)
-    resutls = list()
+    results = list()
     for teacher in result.scalars().unique().all():
-        resutls.append(sc.TeacherOutV2(
+        results.append(sc.TeacherOutV2(
             id=teacher.id,
             user_id=teacher.user_id,
             user=teacher.user,
             class_ids=[classroom.name for classroom in teacher.assigned_classes]
         ))
-    return resutls
+    return results
 
 async def update_teacher_information(
     session: AsyncSession, id: int, data: sc.UpdateTeacher

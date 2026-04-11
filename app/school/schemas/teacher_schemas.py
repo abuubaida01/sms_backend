@@ -110,6 +110,7 @@ class ClassroomData(BaseModel):
 class TeacherClassroomData(BaseModel):
     teacher_id: int 
     teacher_name: str 
+    teacher_email: str
     classrooms: list[ClassroomData]
 
 

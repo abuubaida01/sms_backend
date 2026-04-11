@@ -3,7 +3,8 @@ from app.db.config import SessionDep
 from app.common.deps import get_current_user
 from app.classroom.schemas import classroom_schema as sc
 from app.classroom.services.classroom_service import create, update, get_by_id, delete_my_classroom, restore_my_classroom, list_by_school
-router = APIRouter()
+
+router = APIRouter(prefix="/api/classroom", tags=["Classroom"])
 
 @router.post("/create-classroom", status_code=status.HTTP_201_CREATED, response_model=sc.ClassRoomOut)
 async def add_classroom(

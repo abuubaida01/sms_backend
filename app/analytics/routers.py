@@ -3,7 +3,7 @@ from app.db.config import SessionDep
 from app.common.deps import get_current_user
 from app.analytics.repository import AnalyticsRepository
 
-router = APIRouter()
+router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
 
 @router.get("/school/{school_id}", status_code=status.HTTP_200_OK)

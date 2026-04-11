@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 from app.school.models import School, SchoolAdmin
 from app.classroom.models import ClassRoom, Student
 from app.school.models import SchoolTeacher
-from app.attendance.models import Attendance
+from app.classroom.models import Attendance
 from app.common.exceptions import NotFoundException, PermissionException
 
 

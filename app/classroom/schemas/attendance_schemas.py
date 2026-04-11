@@ -4,9 +4,6 @@ from datetime import date, datetime
 from typing import Optional
 
 
-# ---------------------------------------------------------------------------
-# AttendanceRecord
-# ---------------------------------------------------------------------------
 class AttendanceRecordIn(BaseModel):
     student_id: int
     status: AttendanceStatus = AttendanceStatus.absent

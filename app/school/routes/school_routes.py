@@ -9,7 +9,7 @@ import random
 from app.common.exceptions import PermissionException
 
 
-router = APIRouter()
+router = APIRouter(prefix="/api/school", tags=["School"])
 
 @router.get("/dashboard/{school_id}", status_code=status.HTTP_200_OK)
 async def dashboard_anslysis(
