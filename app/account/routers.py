@@ -6,7 +6,8 @@ from app.account.services import change_password, create_user, authenticate_user
 from app.account.utils import create_tokens, revoke_refresh_token, verify_refresh_token
 from app.account.models import User
 from app.common.deps import get_current_user, require_admin
-from app.school.repository import AdminCreate, AdminRepository
+from app.school.schemas.admin_schemas import AdminCreate
+from app.school.services import admin_services as adser
 
 router = APIRouter()
 
@@ -133,7 +134,8 @@ async def register_school_admin_user(
 ):
     new_user = await create_user_without_password(session=session, user=payload, user_type="school_admin")
 
-    await AdminRepository(session).create(
+    await adser.create(
+        session=session,
         data=AdminCreate(user_id=new_user.id, school_id=school_id),
         owner_id=current_user.id,
     )

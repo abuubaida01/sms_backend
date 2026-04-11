@@ -1,0 +1,3 @@
+- Add permissions for each admin role, and allow them to perform actions based on their permissions
+- Add Attendance endpoint to mobile graphql app
+- add attendance report to the school dashboard

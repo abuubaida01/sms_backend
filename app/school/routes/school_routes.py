@@ -2,7 +2,7 @@ from fastapi import APIRouter, status, Depends, Query, HTTPException
 from app.school.schemas import school_schemas as sc, admin_schemas as sa
 from app.db.config import SessionDep
 from app.school.services.school_services import create_new_school
-from app.school.repository import SchoolRepository, AdminRepository
+from app.school.services import school_services as schser
 from app.common.deps import get_current_user
 import string
 import random
@@ -10,12 +10,6 @@ from app.common.exceptions import PermissionException
 
 
 router = APIRouter()
-
-
-
-# -------------------------
-# School Dashboard 
-# --------------------------
 
 @router.get("/dashboard/{school_id}", status_code=status.HTTP_200_OK)
 async def dashboard_anslysis(
@@ -25,9 +19,6 @@ async def dashboard_anslysis(
     pass 
 
 
-# ---------------------------------------------------------------------------
-# School
-# ---------------------------------------------------------------------------
 @router.post("/create-school", status_code=status.HTTP_201_CREATED)
 async def create_school(
     data: sc.SchoolBase,
@@ -51,7 +42,8 @@ async def get_owner_schools(
     limit: int = Query(default=5, ge=1, le=100),
     page: int = Query(default=1, ge=1),
 ):
-    return await SchoolRepository(session).get_list_of_owner_schools(owner_id=user.id)
+    return await schser.get_list_of_owner_schools(owner_id=user.id, session=session)
+
 
 @router.get('/retrieve/{id}', status_code=status.HTTP_200_OK, response_model=sc.SchoolBase)
 async def get_my_school(
@@ -59,8 +51,7 @@ async def get_my_school(
     session: SessionDep, 
     user = Depends(get_current_user)
 ): 
-    repo = SchoolRepository(session)
-    school = await repo.get_by_id(id=id)  
+    school = await schser.get_by_id(id=id, session=session)  
     if school.owner_id != user.id:
         raise PermissionException("You do not have permission to update this school")
     return school
@@ -72,5 +63,5 @@ async def update_school(
     session: SessionDep,
     user=Depends(get_current_user),
 ):
-    return await SchoolRepository(session).update_school(id=id, data=data, owner_id=user.id)
+    return await schser.update_school(id=id, data=data, owner_id=user.id, session=session)
 

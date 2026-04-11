@@ -63,7 +63,7 @@ async def get_teacher(
     session: SessionDep,
     user=Depends(get_current_user),
     ):
-    return await sv.get_by_id(session, id)
+    return await sv.retrieve_teacher_by_user_id(session, id)
 
 
 @router.get("/list/{school_id}", response_model=list[sc.TeacherOutV2])

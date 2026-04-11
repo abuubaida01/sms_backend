@@ -1,11 +1,18 @@
 from pydantic import BaseModel
 from typing import Optional
 
-class AdminUserOut(BaseModel):
+class UserOut(BaseModel):
     id: int
     email: str
     fullname: Optional[str]
+    
+    class Config:
+        from_attributes = True
 
+class AdminUserOut(BaseModel):
+    id: int
+    user: UserOut
+    
     class Config:
         from_attributes = True
 
@@ -17,7 +24,7 @@ class AdminOut(BaseModel):
     id: int
     user_id: int
     school_id: int
-    user: AdminUserOut 
+    user: UserOut 
     
     class Config:
         from_attributes = True

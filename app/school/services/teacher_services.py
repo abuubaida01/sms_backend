@@ -58,7 +58,23 @@ async def create(session: AsyncSession, data: sc.MakeUserTeacher) -> SchoolTeach
     return res.scalar_one()
 
 
-async def get_by_id(session: AsyncSession, id: int) -> sc.TeacherOutV3:
+async def get_by_id(session: AsyncSession, id: int) -> SchoolTeacher:
+    result = await session.execute(
+        select(SchoolTeacher)
+        .options(joinedload(SchoolTeacher.user))
+        .options(selectinload(SchoolTeacher.assigned_classes))
+        .where(SchoolTeacher.id == id)
+    )
+    teacher = result.scalar_one_or_none()
+    
+    if not teacher:
+        raise NotFoundException(f"Teacher {id} not found")
+    
+    return teacher
+
+
+
+async def retrieve_teacher_by_user_id(session: AsyncSession, id: int) -> sc.TeacherOutV3:
     result = await session.execute(
         select(SchoolTeacher)
         .options(joinedload(SchoolTeacher.user))

@@ -120,6 +120,7 @@ async def create_user(
 
     new_user = User(
         email=user.email,
+        fullname=user.fullname,
         hashed_password=utl.hash_password(user.password),
         is_active=False,          # require email verification
         user_type=resolved_type,
@@ -240,6 +241,7 @@ async def create_user_without_password(
 
     new_user = User(
         email=user.email,
+        fullname=user.fullname,
         is_active=False,
         user_type=resolved_type,
     )
