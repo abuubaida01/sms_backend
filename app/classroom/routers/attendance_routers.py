@@ -9,14 +9,15 @@ from typing import Optional
 router = APIRouter(prefix="/api/attendance", tags=["Attendance"])
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED, response_model=sc.AttendanceOut)
+@router.post("/mark-in-bulk/", status_code=status.HTTP_201_CREATED, response_model=sc.AttendanceOut)
 async def mark_attendance(
     data: sc.AttendanceCreate,
     session: SessionDep,
     user=Depends(get_current_user),
 ):
     """Mark attendance for a class on a given date"""
-    return await ser.create(session=session, data=data, user_id=user.id)
+    return await ser.bulk_create(session=session, data=data, user_id=user.id)
+
 
 
 @router.get("/{attendance_id}", response_model=sc.AttendanceOut)
@@ -29,7 +30,8 @@ async def get_attendance_session(
     return await ser.get_by_id(session, attendance_id)
 
 
-@router.get("/", response_model=list[sc.AttendanceSummaryOut])
+
+@router.get("/all-session", response_model=list[sc.AttendanceSummaryOut])
 async def list_attendance(
     class_id: int,
     session: SessionDep,
@@ -49,20 +51,6 @@ async def list_attendance(
     )
 
 
-@router.patch("/{attendance_id}", response_model=sc.AttendanceOut)
-async def update_attendance(
-    attendance_id: int,
-    data: sc.AttendanceUpdate,
-    session: SessionDep,
-    user=Depends(get_current_user),
-):
-    """Replace all records in an attendance session and recalculate totals"""
-    return await ser.update(
-        session=session,
-        attendance_id=attendance_id,
-        data=data,
-    )
-
 
 @router.get("/student/{student_id}", response_model=list[sc.AttendanceRecordOut])
 async def get_student_attendance(
@@ -80,13 +68,3 @@ async def get_student_attendance(
         student_id=student_id,
         class_id=class_id,
     )
-
-
-@router.delete("/{attendance_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_attendance(
-    attendance_id: int,
-    session: SessionDep,
-    user=Depends(get_current_user),
-):
-    """Delete an attendance session — cascades to all records"""
-    await ser.delete(session, attendance_id)

@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from app.classroom.models import Attendance, AttendanceRecord
-from app.classroom import schemas as sc
+from app.classroom.schemas import attendance_schemas as sc
 from app.classroom.models import ClassRoom
 from app.school.models import SchoolTeacher
 from app.common.exceptions import NotFoundException, ConflictException
@@ -38,19 +38,28 @@ async def _get_session_with_records(session: AsyncSession, attendance_id: int) -
     return attendance
 
 
-def _calculate_totals(records: list[sc.AttendanceRecordIn]) -> tuple[int, int]:
-    presents = sum(1 for r in records if r.status.value == "present")
+def _calculate_totals(records: list[sc.StudentRecordIn]) -> tuple[int, int]:
+    presents = sum(1 for r in records if r.status == sc.AttendanceStatus.present)
+    print("\n presents", presents)
     absents = len(records) - presents
+    print("\n absent", absents)
     return presents, absents
 
 
-async def create(session: AsyncSession, data: sc.AttendanceCreate, user_id: int) -> Attendance:
-    # Create attendance session + all records in one transaction
+async def bulk_create(session: AsyncSession, data: sc.AttendanceCreate, user_id: int) -> Attendance:
+    """
+        Create attendance session + all records in one transaction
+        # 1. Verify classroom exists
+        # 2. Check no duplicate session for this class+date
+        # 3. Get teacher profile if user is a teacher (optional)
+        # 4. Calculate totals
+        # 5. Create session
+        # 6. Bulk insert records
+        # 7. Return with records eager loaded
+    """
 
-    # 1. Verify classroom exists
     await _get_classroom(session, data.class_id)
 
-    # 2. Check no duplicate session for this class+date
     existing = await session.execute(
         select(Attendance).where(
             Attendance.class_id == data.class_id,
@@ -62,24 +71,22 @@ async def create(session: AsyncSession, data: sc.AttendanceCreate, user_id: int)
             f"Attendance already marked for class {data.class_id} on {data.date}"
         )
 
-    # 3. Get teacher profile if user is a teacher (optional)
     teacher = await _get_teacher_by_user(session, user_id)
 
-    # 4. Calculate totals
     presents, absents = _calculate_totals(data.records)
 
-    # 5. Create session
     attendance = Attendance(
         class_id=data.class_id,
         date=data.date,
-        teacher_id=teacher.id if teacher else None,
+        teacher_id=teacher.id if teacher else data.teacher_id,
         total_presents=presents,
         total_absents=absents,
     )
     session.add(attendance)
-    await session.flush()  # get attendance.id before inserting records
+    
+    # get attendance.id before inserting records
+    await session.flush()  
 
-    # 6. Bulk insert records
     records = [
         AttendanceRecord(
             attendance_id=attendance.id,
@@ -92,7 +99,6 @@ async def create(session: AsyncSession, data: sc.AttendanceCreate, user_id: int)
     session.add_all(records)
     await session.flush()
 
-    # 7. Return with records eager loaded
     return await _get_session_with_records(session, attendance.id)
 
 
@@ -120,38 +126,6 @@ async def list_by_class(
     return list(result.scalars().all())
 
 
-async def update(session: AsyncSession, attendance_id: int, data: sc.AttendanceUpdate) -> Attendance:
-    # Update — replace all records for an existing session
-    attendance = await _get_session_with_records(session, attendance_id)
-
-    # 1. Delete existing records
-    await session.execute(
-        delete(AttendanceRecord).where(
-            AttendanceRecord.attendance_id == attendance_id
-        )
-    )
-
-    # 2. Insert new records
-    records = [
-        AttendanceRecord(
-            attendance_id=attendance_id,
-            student_id=r.student_id,
-            status=r.status,
-            remarks=r.remarks,
-        )
-        for r in data.records
-    ]
-    session.add_all(records)
-
-    # 3. Recalculate totals
-    presents, absents = _calculate_totals(data.records)
-    attendance.total_presents = presents
-    attendance.total_absents = absents
-
-    await session.flush()
-    return await _get_session_with_records(session, attendance_id)
-
-
 async def get_student_attendance(
     session: AsyncSession,
     student_id: int,
@@ -169,10 +143,3 @@ async def get_student_attendance(
 
     result = await session.execute(stmt)
     return list(result.scalars().all())
-
-
-async def delete(session: AsyncSession, attendance_id: int) -> None:
-    # Delete session — cascades to records via FK
-    attendance = await _get_session_with_records(session, attendance_id)
-    await session.delete(attendance)
-    await session.flush()

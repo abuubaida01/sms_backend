@@ -3,12 +3,10 @@ from app.common.enums import AttendanceStatus
 from datetime import date, datetime
 from typing import Optional
 
-
-class AttendanceRecordIn(BaseModel):
-    student_id: int
+class StudentRecordIn(BaseModel): 
+    student_id: int 
     status: AttendanceStatus = AttendanceStatus.absent
-    remarks: Optional[str] = None
-
+    remarks: Optional[str]
 
 class AttendanceRecordOut(BaseModel):
     id: int
@@ -21,13 +19,12 @@ class AttendanceRecordOut(BaseModel):
         from_attributes = True
 
 
-# ---------------------------------------------------------------------------
-# Attendance Session
-# ---------------------------------------------------------------------------
 class AttendanceCreate(BaseModel):
-    class_id: int
+    school_id: int
+    teacher_id: int 
+    class_id: int 
     date: date
-    records: list[AttendanceRecordIn]
+    records: list[StudentRecordIn]
 
     @field_validator("date")
     @classmethod
@@ -46,16 +43,6 @@ class AttendanceCreate(BaseModel):
             raise ValueError("Duplicate student_id found in records")
         return self
 
-
-class AttendanceUpdate(BaseModel):
-    """Only allow updating individual record statuses after session is created"""
-    records: list[AttendanceRecordIn]
-
-    @model_validator(mode="after")
-    def records_not_empty(self) -> "AttendanceUpdate":
-        if not self.records:
-            raise ValueError("Must provide at least one record to update")
-        return self
 
 
 class AttendanceOut(BaseModel):

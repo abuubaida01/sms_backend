@@ -39,16 +39,16 @@ graphql_mobile_apis = GraphQLRouter(schema, context_getter=get_context)
 def root():
     return {"message": "Welcome to the E-Commerce API"}
 
-app.include_router(account_router, prefix="/api/account", tags=["Account"])
-app.include_router(analytics_router, prefix="/api/analytics", tags=["Analytics"])
+app.include_router(account_router)
+app.include_router(analytics_router)
 
-app.include_router(school_router, prefix="/api/school", tags=["School"])
+app.include_router(school_router)
 app.include_router(teacher_router)
 app.include_router(admin_router)
 
-app.include_router(classroom_router, prefix="/api/classroom", tags=["Classroom"])
-app.include_router(student_router, prefix="/api/student", tags=["Student"])
-app.include_router(attendance_router, prefix="/api/attendance", tags=["Attendance"])
+app.include_router(classroom_router)
+app.include_router(student_router)
+app.include_router(attendance_router)
 
 app.include_router(graphql_mobile_apis, prefix="/mobile", tags=['Mobile GraphQL APIs'])
 
