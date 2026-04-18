@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 
 from app.classroom.models import Student
 from app.classroom.schemas.student_schema import CreateStudent, UpdateStudent, RowError, BulkUploadResult
-from app.common.exceptions import NotFoundException, BadRequestException
+from app.core.exceptions import NotFoundException, BadRequestException
 from pydantic import ValidationError
 import io 
 import pandas as pd 

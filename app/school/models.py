@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, ForeignKey, UniqueConstraint, Table, Column
 from typing import List, TYPE_CHECKING
-from app.db.base import Base, TimestampMixin
+from app.core.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from app.account.models import User

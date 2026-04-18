@@ -4,7 +4,7 @@ from app.school.models import School, SchoolAdmin
 from app.classroom.models import ClassRoom, Student
 from app.school.models import SchoolTeacher
 from app.classroom.models import Attendance
-from app.common.exceptions import NotFoundException, PermissionException
+from app.core.exceptions import NotFoundException, PermissionException
 
 
 class AnalyticsRepository:

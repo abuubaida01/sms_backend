@@ -5,7 +5,7 @@ from app.classroom.models import Attendance, AttendanceRecord
 from app.classroom.schemas import attendance_schemas as sc
 from app.classroom.models import ClassRoom
 from app.school.models import SchoolTeacher
-from app.common.exceptions import NotFoundException, ConflictException
+from app.core.exceptions import NotFoundException, ConflictException
 from datetime import date
 
 

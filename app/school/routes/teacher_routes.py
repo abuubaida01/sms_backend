@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, status, Query, UploadFile, File, BackgroundTasks
-from app.db.config import SessionDep
-from app.common.deps import get_current_user, required_teacher
+from app.core.config import SessionDep
+from app.core.deps import get_current_user, required_teacher
 from app.school.schemas import teacher_schemas as sc
 from app.school.services import teacher_services as sv
-from app.common.exceptions import BadRequestException
+from app.core.exceptions import BadRequestException
 
 
 router = APIRouter(prefix="/api/teacher", tags=["Teachers"])

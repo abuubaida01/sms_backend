@@ -5,12 +5,12 @@ from sqlalchemy import select, delete
 from fastapi import HTTPException, status, BackgroundTasks
 from app.account import schemas as sc
 from app.account import utils as utl
-from app.common.enums import UserTypes, VerificationTokenType
+from app.core.enums import UserTypes, VerificationTokenType
 from pydantic import EmailStr
 from app.account.models import VerificationToken
 import random, string 
 from datetime import datetime, timedelta, timezone
-from app.common import utils as comm_utils
+from app.core import utils as comm_utils
 
 TOKEN_EXPIRY_MINUTES: dict[VerificationTokenType, int] = {
     VerificationTokenType.email_verification: 60 * 24,  # 24 hours

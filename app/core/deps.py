@@ -1,9 +1,9 @@
 from fastapi import Depends, HTTPException, status, Request
 from sqlalchemy import select
-from app.db.config import SessionDep
+from app.core.config import SessionDep
 from app.account.models import User
 from app.account.utils import decode_token
-from app.common.enums import UserTypes
+from app.core.enums import UserTypes
 
 async def get_current_user(session: SessionDep, request: Request):
   token = request.cookies.get("access_token")

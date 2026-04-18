@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from app.common.enums import StudentGender
+from app.core.enums import StudentGender
 from datetime import date
 from typing import Optional
 

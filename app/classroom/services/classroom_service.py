@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.classroom.models import  ClassRoom
 from app.classroom.schemas.classroom_schema import CreateClassRoom, UpdateClassRoom
-from app.common.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException
 
 async def create(session: AsyncSession, data: CreateClassRoom) -> ClassRoom:
     classroom = ClassRoom(school_id=data.school_id, name=data.name)

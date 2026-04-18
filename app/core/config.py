@@ -2,7 +2,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from fastapi import Depends
 from typing import AsyncGenerator, Annotated
-from app.db.settings import settings 
+from app.core.settings import settings 
 
 DATABASE_URL = (
     f"postgresql+asyncpg://"

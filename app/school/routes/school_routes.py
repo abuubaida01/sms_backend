@@ -1,12 +1,12 @@
 from fastapi import APIRouter, status, Depends, Query, HTTPException
 from app.school.schemas import school_schemas as sc, admin_schemas as sa
-from app.db.config import SessionDep
+from app.core.config import SessionDep
 from app.school.services.school_services import create_new_school
 from app.school.services import school_services as schser
-from app.common.deps import get_current_user
+from app.core.deps import get_current_user
 import string
 import random
-from app.common.exceptions import PermissionException
+from app.core.exceptions import PermissionException
 
 
 router = APIRouter(prefix="/api/school", tags=["School"])

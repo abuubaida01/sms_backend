@@ -2,5 +2,5 @@ from app.school import models as school_models
 from app.account import models as account_models
 from app.classroom import models as classroom_models
 
-from app.db.base import Base
+from app.core.base import Base
 Base.registry.configure()

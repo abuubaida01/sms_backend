@@ -17,7 +17,7 @@ from fastapi_pagination import add_pagination
 
 from fastapi.middleware.cors import CORSMiddleware
 from decouple import config
-from app.db.logging import setup_logging
+from app.core.logging import setup_logging
 
 setup_logging()
 

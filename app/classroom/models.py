@@ -6,8 +6,8 @@ from sqlalchemy import UniqueConstraint, Date, ForeignKey, Enum, String, DateTim
 import sqlalchemy as sa 
 from typing import List, TYPE_CHECKING, Optional
 from datetime import date, datetime, timezone
-from app.db.base import Base, TimestampMixin
-from app.common.enums import StudentGender, AttendanceStatus
+from app.core.base import Base, TimestampMixin
+from app.core.enums import StudentGender, AttendanceStatus
 
 if TYPE_CHECKING:
     from app.school.models import School, SchoolTeacher

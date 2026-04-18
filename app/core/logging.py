@@ -1,6 +1,6 @@
 import logging
 import sys
-from app.db.settings import settings
+from app.core.settings import settings
 
 print("\n *** DEBUG", settings.DEBUG)
 

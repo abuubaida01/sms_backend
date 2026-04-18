@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
-from app.db.config import SessionDep
-from app.common.deps import get_current_user
+from app.core.config import SessionDep
+from app.core.deps import get_current_user
 from app.classroom.schemas import classroom_schema as sc
 from app.classroom.services.classroom_service import create, update, get_by_id, delete_my_classroom, restore_my_classroom, list_by_school
 

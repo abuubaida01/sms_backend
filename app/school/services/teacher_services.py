@@ -5,10 +5,10 @@ from sqlalchemy.orm import selectinload, joinedload
 from app.school.models import SchoolTeacher, teacher_class_association
 from app.school.schemas import teacher_schemas as sc
 from app.classroom.models import ClassRoom
-from app.common.exceptions import NotFoundException, ConflictException, BadRequestException
+from app.core.exceptions import NotFoundException, ConflictException, BadRequestException
 from app.account.models import User
 from app.account.utils import get_user_by_email, hash_password
-from app.common.enums import UserTypes
+from app.core.enums import UserTypes
 import pandas as pd
 import io
 from typing import Dict, List

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, status, Depends, Query, HTTPException
 from app.school.schemas import admin_schemas as sc
-from app.db.config import SessionDep
+from app.core.config import SessionDep
 from app.school.services import admin_services as adser
-from app.common.deps import get_current_user
+from app.core.deps import get_current_user
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 

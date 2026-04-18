@@ -2,8 +2,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Boolean, DateTime, ForeignKey, Enum, Index, UniqueConstraint
 from datetime import datetime, timezone, timedelta
 from typing import TYPE_CHECKING, Optional, List
-from app.db.base import Base, TimestampMixin
-from app.common.enums import UserTypes, VerificationTokenType
+from app.core.base import Base, TimestampMixin
+from app.core.enums import UserTypes, VerificationTokenType
 
 if TYPE_CHECKING:
     from app.school.models import School, SchoolAdmin, SchoolTeacher

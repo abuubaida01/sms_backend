@@ -6,7 +6,7 @@ pip install "fastapi[standard]" sqlalchemy[asyncio] aiomysql alembic python-deco
 
 pip freeze > requirements.txt
 
-fastapi dev app/main.py
+fastapi dev app/app.core.py
 
 alembic init -t async alembic
 

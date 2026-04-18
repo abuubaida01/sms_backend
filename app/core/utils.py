@@ -1,7 +1,7 @@
 from __future__ import annotations
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 from fastapi import APIRouter, status, BackgroundTasks
-from app.db.settings import settings
+from app.core.settings import settings
 from typing import Dict, Any
 from pydantic import EmailStr, BaseModel
 
@@ -15,7 +15,7 @@ conf = ConnectionConfig(
     MAIL_STARTTLS=True,  
     MAIL_SSL_TLS=False,
     USE_CREDENTIALS=True,
-    TEMPLATE_FOLDER='app/common/templates/' 
+    TEMPLATE_FOLDER='app/core/templates/' 
   )
 
 class EmailData(BaseModel):

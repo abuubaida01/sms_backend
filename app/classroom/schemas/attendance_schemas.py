@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator, model_validator
-from app.common.enums import AttendanceStatus
+from app.core.enums import AttendanceStatus
 from datetime import date, datetime
 from typing import Optional
 

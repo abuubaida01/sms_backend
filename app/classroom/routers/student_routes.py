@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, status, Query, UploadFile, File
-from app.db.config import SessionDep
-from app.common.deps import get_current_user
+from app.core.config import SessionDep
+from app.core.deps import get_current_user
 from app.classroom.schemas import student_schema as sc
 from app.classroom.services.student_service import create, get_by_id, list_by_class, update, bulk_upload, delete_one_student, restore_one_student
-from app.common.exceptions import BadRequestException
+from app.core.exceptions import BadRequestException
 from fastapi_pagination import Page, Params
 
 router = APIRouter(prefix="/api/student", tags=["Student"])
