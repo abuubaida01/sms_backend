@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, field_validator, model_validator, ConfigDict
 from app.core.enums import AttendanceStatus
 from datetime import date, datetime
 from typing import Optional
@@ -15,8 +15,7 @@ class AttendanceRecordOut(BaseModel):
     remarks: Optional[str]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AttendanceCreate(BaseModel):
@@ -54,8 +53,8 @@ class AttendanceOut(BaseModel):
     total_absents: int
     records: list[AttendanceRecordOut]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
 
 
 class AttendanceSummaryOut(BaseModel):
@@ -66,5 +65,4 @@ class AttendanceSummaryOut(BaseModel):
     total_presents: int
     total_absents: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

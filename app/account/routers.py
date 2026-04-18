@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Request, BackgroundTasks
 from app.account.schemas import PasswordChangeRequest, PasswordResetEmailRequest, PasswordResetRequest, UserCreate, UserOut, UserLogin, SchoolCreate, AdminUserCreate
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 from app.core.config import SessionDep
 from app.account.services import change_password, create_user, authenticate_user, email_verfication_send, password_reset_email_send, verify_email_token, verify_password_reset_token, create_user_without_password
 from app.account.utils import create_tokens, revoke_refresh_token, verify_refresh_token
@@ -11,12 +12,16 @@ from app.school.services import admin_services as adser
 
 router = APIRouter(prefix="/api/account", tags=["Account"])
 
+@router.get("/users", response_model=list[UserOut])
+async def get_users(session: SessionDep):
+  result = await session.execute(select(User))
+  return result.scalars().all()
 
-@router.post("/register-superuser", response_model=UserOut)
+@router.post("/register-superuser", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register_superuser(session:SessionDep, user: UserCreate):
   return await create_user(session, user, 'super_user')
 
-@router.post("/register-owner", response_model=UserOut)
+@router.post("/register-owner", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register_school_owner(session:SessionDep, user: UserCreate):
   return await create_user(session, user, 'owner')
 

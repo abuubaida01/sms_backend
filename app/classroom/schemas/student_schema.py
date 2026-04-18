@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, ConfigDict
 from app.core.enums import StudentGender
 from datetime import date
 from typing import Optional
@@ -30,8 +30,7 @@ class ClassOut(BaseModel):
     id: int 
     name: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class StudentOut(BaseModel):
     id: int
@@ -41,8 +40,7 @@ class StudentOut(BaseModel):
     gender: StudentGender
     address: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RowError(BaseModel):

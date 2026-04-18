@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional
 
 class UserOut(BaseModel):
@@ -6,15 +6,13 @@ class UserOut(BaseModel):
     email: str
     fullname: Optional[str]
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class AdminUserOut(BaseModel):
     id: int
     user: UserOut
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class AdminCreate(BaseModel):
     user_id: int
@@ -26,5 +24,4 @@ class AdminOut(BaseModel):
     school_id: int
     user: UserOut 
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

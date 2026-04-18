@@ -23,3 +23,8 @@ dependencies = [
     "sqlalchemy>=2.0.48",
     "strawberry-graphql[fastapi]>=0.312.2",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]

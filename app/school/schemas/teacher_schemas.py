@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, SecretStr, field_validator, Field
+from pydantic import BaseModel, EmailStr, SecretStr, field_validator, Field, ConfigDict
 import re
 from typing import Optional
 
@@ -7,8 +7,7 @@ class AdminUserOut(BaseModel):
     email: str
     fullname: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MakeUserTeacher(BaseModel):
@@ -27,8 +26,7 @@ class TeacherOut(BaseModel):
     user_id: int
     user: AdminUserOut
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TeacherOutV2(BaseModel):
@@ -37,15 +35,13 @@ class TeacherOutV2(BaseModel):
     user: AdminUserOut
     class_ids: list[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ClassroomMinOut(BaseModel):
     id: int
     name: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TeacherOutV3(BaseModel):
     id: int
@@ -53,8 +49,7 @@ class TeacherOutV3(BaseModel):
     user: AdminUserOut
     classrooms: list[ClassroomMinOut]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class RowError(BaseModel):
     row: int
