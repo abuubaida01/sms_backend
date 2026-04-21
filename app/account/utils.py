@@ -40,7 +40,7 @@ async def create_tokens(session: AsyncSession, user: User):
     expires_at= expires_at
   )
   session.add(refresh_token)
-  await session.commit()
+  await session.flush()
   return {
     "access_token": access_token,
     "refresh_token": refresh_token_str,
@@ -99,4 +99,4 @@ async def revoke_refresh_token(session: AsyncSession, token: str):
 
     if db_refresh_token:
         db_refresh_token.revoked = True
-        await session.commit()
+        await session.flush()

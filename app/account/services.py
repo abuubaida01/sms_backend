@@ -59,7 +59,7 @@ async def create_verification_token(
         expires_at = datetime.now(timezone.utc) + timedelta(minutes=expiry),
     ))
 
-    await db.commit()
+    await db.flush()
     return raw_token
 
 
@@ -86,7 +86,7 @@ async def verify_token_and_get_user_id(
         return None
 
     record.mark_used()
-    await db.commit()
+    await db.flush()
     return record.user_id
 
 
@@ -177,7 +177,7 @@ async def verify_email_token(session: AsyncSession, token: str):
   user.is_active = True 
 
   session.add(user)
-  await session.commit()
+  await session.flush()
   return {"msg": "Email verified successfully"}
 
 
@@ -187,7 +187,7 @@ async def change_password(session: AsyncSession, user: User, data: sc.PasswordCh
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Old password is incorrect")
   user.hashed_password = utl.hash_password(data.new_password)
   session.add(user)
-  await session.commit()
+  await session.flush()
 
 
 
@@ -217,7 +217,7 @@ async def verify_password_reset_token(session: AsyncSession, data: sc.PasswordRe
   
   user.hashed_password = utl.hash_password(data.new_password)
   session.add(user)
-  await session.commit()
+  await session.flush()
   return {"msg": "Password reset successful"}
 
 

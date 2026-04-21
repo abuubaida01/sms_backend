@@ -47,7 +47,7 @@ async def update_student(
 
 
 
-router.post("/bulk-upload", response_model=sc.BulkUploadResult)
+@router.post("/bulk-upload", response_model=sc.BulkUploadResult)
 async def bulk_upload_students(
     session: SessionDep,
     class_id: int,

@@ -168,7 +168,6 @@ async def _get_existing_context(session: AsyncSession, emails: List[str], school
     """
     stmt = (
         select(User)
-        .outerjoin(User.school_teachers)
         .options(selectinload(User.school_teachers))
         .where(User.email.in_(emails))
     )
@@ -297,7 +296,7 @@ async def bulk_upload_teachers(
         if bulk_teachers:
             session.add_all(bulk_teachers)
         
-        await session.commit()
+        await session.flush()
         
         return sc.BulkUploadResult(
             total_rows=len(df),
@@ -352,7 +351,7 @@ async def send_token_to_teacher_email_for_verification(
 
     user.hashed_password = hash_password(request.password.get_secret_value())
     session.add(user)
-    await session.commit()
+    await session.flush()
 
     resp = await email_verfication_send(session=session, user=user, background_tasks=background_tasks)
     return resp
@@ -461,6 +460,6 @@ async def update_teacher_information(
         teacher.assigned_classes = list(classrooms)  
         
     session.add(teacher)
-    await session.commit()
+    await session.flush()
     await session.refresh(teacher)  
     return teacher

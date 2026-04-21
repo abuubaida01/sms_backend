@@ -10,9 +10,7 @@ from datetime import date
 
 
 async def _get_classroom(session: AsyncSession, class_id: int) -> ClassRoom:
-    result = await session.execute(
-        select(ClassRoom).where(ClassRoom.id == class_id)
-    )
+    result = await session.execute(select(ClassRoom).where(ClassRoom.id == class_id))
     classroom = result.scalar_one_or_none()
     if not classroom:
         raise NotFoundException("Classroom not found")

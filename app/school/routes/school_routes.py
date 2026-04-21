@@ -3,20 +3,13 @@ from app.school.schemas import school_schemas as sc, admin_schemas as sa
 from app.core.config import SessionDep
 from app.school.services.school_services import create_new_school
 from app.school.services import school_services as schser
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_school_owner
 import string
 import random
 from app.core.exceptions import PermissionException
 
 
 router = APIRouter(prefix="/api/school", tags=["School"])
-
-@router.get("/dashboard/{school_id}", status_code=status.HTTP_200_OK)
-async def dashboard_anslysis(
-    session: SessionDep, 
-    user = Depends(get_current_user)
-): 
-    pass 
 
 
 @router.post("/create-school", status_code=status.HTTP_201_CREATED)
@@ -49,7 +42,7 @@ async def get_owner_schools(
 async def get_my_school(
     id: int,
     session: SessionDep, 
-    user = Depends(get_current_user)
+    user = Depends(require_school_owner)
 ): 
     school = await schser.get_by_id(id=id, session=session)  
     if school.owner_id != user.id:
@@ -61,7 +54,7 @@ async def update_school(
     id: int,
     data: sc.SchoolUpdate,
     session: SessionDep,
-    user=Depends(get_current_user),
+    user=Depends(require_school_owner),
 ):
     return await schser.update_school(id=id, data=data, owner_id=user.id, session=session)
 

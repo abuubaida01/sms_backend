@@ -111,9 +111,6 @@ async def send_password_reset_email(session: SessionDep, data: PasswordResetEmai
 async def verify_password_reset_email(session: SessionDep, data: PasswordResetRequest):
   return await verify_password_reset_token(session, data)
 
-@router.get("/admin")
-async def admin(user: User = Depends(require_admin)):
-    return {"msg": f"Welcome Admin {user.email}"}
 
 @router.post("/logout")
 async def logout(session: SessionDep, request: Request, user: User = Depends(get_current_user)):
