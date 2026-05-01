@@ -1,0 +1,14 @@
+tests/
+secrets/
+docs/
+.venv/
+.pytest_cache/
+.github/
+.git/
+.gitignore
+.env
+docker-compose.yml
+Dockerfile
+README.md
+TODO.md
+note.txt
