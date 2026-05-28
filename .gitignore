@@ -10,3 +10,11 @@ wheels/
 .venv
 docs/
 secrets/
+
+# Environment files
+.env
+.env.*
+
+# Testing & Cache
+.pytest_cache/
+.fastapicloud/

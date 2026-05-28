@@ -103,7 +103,7 @@ def resolve_user_type(type: str) -> UserTypes:
 
 async def create_user(
     session: AsyncSession,
-    user: sc.sc.UserCreate,
+    user: sc.UserCreate,
     user_type: str = "normal",
   ) -> User:
     

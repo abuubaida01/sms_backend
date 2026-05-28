@@ -1,40 +1,42 @@
+version: '3.8'
+
 x-common-variables: &common-variables
-  PORT: 8000
-  DEBUG: "False"
-  EMAIL_HOST_PASSWORD: ouptuHxmYgbcjxkt
-  EMAIL_HOST_USER: info@addazakat.com
-  EMAIL_FROM: info@addazakat.com
-  EMAIL_HOST: mail.smtp2go.com
-  EMAIL_PORT: 2525
-  ABSOLUTE_PATH: /app
+  PORT: ${PORT:-8000}
+  DEBUG: ${DEBUG:-False}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER}
+  EMAIL_FROM: ${EMAIL_FROM}
+  EMAIL_HOST: ${EMAIL_HOST}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  ABSOLUTE_PATH: ${ABSOLUTE_PATH:-/app}
 
-  ADMIN_EMAIL: abuubaida901@gmail.com
-  BUCKET_NAME: addazakat-storage
-  AWS_ACCESS_KEY_ID: AKIAU6GD2D2Z5AA6N76B
-  AWS_SECRET_ACCESS_KEY: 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
+  ADMIN_EMAIL: ${ADMIN_EMAIL}
+  BUCKET_NAME: ${BUCKET_NAME}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
 
-  DB_USER: neondb_owner
-  DB_PASS: npg_Nzfp3hBwQrc0
-  DB_NAME: neondb
-  DB_PORT: 5432
-  DB_HOST: ep-twilight-cell-ak5fstcn-pooler.c-3.us-west-2.aws.neon.tech
+  DB_USER: ${DB_USER}
+  DB_PASS: ${DB_PASS}
+  DB_NAME: ${DB_NAME}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_HOST: ${DB_HOST}
 
-  REACT_DOMAIN_NAME: https://addazakat.com
-  BACKEND_DOMAIN: api.addazakat.com
-  BACKEND_URL: https://api.addazakat.com
+  REACT_DOMAIN_NAME: ${REACT_DOMAIN_NAME}
+  BACKEND_DOMAIN: ${BACKEND_DOMAIN}
+  BACKEND_URL: ${BACKEND_URL}
 
-  GOOGLE_OAUTH2_CLIENT_ID: 1092520582834-p7bbou4dji7u04f4fvdgc05nk7h2i58t.apps.googleusercontent.com
-  GOOGLE_OAUTH2_PROJECT_ID: addazakat-460805
-  GOOGLE_OAUTH2_CLIENT_SECRET: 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
+  GOOGLE_OAUTH2_CLIENT_ID: ${GOOGLE_OAUTH2_CLIENT_ID}
+  GOOGLE_OAUTH2_PROJECT_ID: ${GOOGLE_OAUTH2_PROJECT_ID}
+  GOOGLE_OAUTH2_CLIENT_SECRET: ${GOOGLE_OAUTH2_CLIENT_SECRET}
 
-  JWT_SECRET_KEY: sdjfksdjflsadjfkjdsfkjsdkjsfhdjkshfiuwehjdbcknihewurkhsdjvdnfa
-  JWT_ALGORITHM: HS256
-  JWT_ACCESS_TOKEN_TIME_MIN: 500
-  JWT_REFRESH_TOKEN_TIME_DAY: 7
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+  JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+  JWT_ACCESS_TOKEN_TIME_MIN: ${JWT_ACCESS_TOKEN_TIME_MIN:-500}
+  JWT_REFRESH_TOKEN_TIME_DAY: ${JWT_REFRESH_TOKEN_TIME_DAY:-7}
 
-  EMAIL_VERIFICATION_TOKEN_TIME_HOUR: 10
-  EMAIL_PASSWORD_RESET_TOKEN_TIME_HOUR: 20
-  FRONTEND_URL: http://localhost:3000
+  EMAIL_VERIFICATION_TOKEN_TIME_HOUR: ${EMAIL_VERIFICATION_TOKEN_TIME_HOUR:-10}
+  EMAIL_PASSWORD_RESET_TOKEN_TIME_HOUR: ${EMAIL_PASSWORD_RESET_TOKEN_TIME_HOUR:-20}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
 
 services:
   backend:
@@ -42,11 +44,13 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: sms_backend_container
+    env_file:
+      - .env
     environment:
       <<: *common-variables
     restart: always
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"
     command: >
       sh -c "chmod +x /app/entrypoint.sh &&
              /app/entrypoint.sh"
